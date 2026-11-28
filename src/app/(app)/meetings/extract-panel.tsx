@@ -15,7 +15,7 @@ export function ExtractPanel({ meetingId, hasSuggestions, configured }: {
       <p className="mt-3 max-w-[65ch] text-sm text-muted">
         {!configured
           ? "AI extraction isn't set up yet. Your notes are saved."
-          : "This sends the notes and participant names to Google Gemini. Use made-up sample data only."}
+          : "This sends the meeting title, date, notes and participants (names, team role or type of outside contact) to Google Gemini. Use made-up sample data only."}
         {configured && hasSuggestions && " Extracting again replaces suggestions nobody has reviewed. Reviewed items are kept."}
       </p>
       {pending && <p role="status" className="mt-3 text-[15px]">This can take up to a minute.</p>}

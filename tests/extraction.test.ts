@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkItem, type Person } from "../src/lib/extraction/check";
 import { deriveDueDate } from "../src/lib/extraction/dates";
 import { extractWithGemini } from "../src/lib/extraction/gemini";
+import { describeParticipant, SYSTEM_PROMPT, userPrompt } from "../src/lib/extraction/prompt";
 import { AiResponse, geminiSchema, type AiItem } from "../src/lib/extraction/schema";
 
 const people: Person[] = (JSON.parse(readFileSync("samples/people.json", "utf8")) as { full_name: string }[])
@@ -51,6 +52,29 @@ describe("reply shape sent to Gemini", () => {
     expect(AiResponse.safeParse({ items: Array(61).fill(item({})) }).success).toBe(false);
     expect(AiResponse.safeParse({ items: [item({ description: "x".repeat(501) })] }).success).toBe(false);
     expect(AiResponse.safeParse({ items: [item({ quote: "" })] }).success).toBe(false);
+  });
+});
+
+describe("AI instructions", () => {
+  const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+  const runs = (s: string, n: number) => words(s).map((_, i, w) => w.slice(i, i + n).join(" ")).filter((r) => r.split(" ").length === n);
+  it("copy no four-word run, name or organisation from the evaluation notes", () => {
+    const samples = ["1-prototype-review", "2-supplier-check-in", "3-mentor-incubator-review"]
+      .map((f) => readFileSync(`samples/notes/${f}.txt`, "utf8")).join("\n");
+    const inPrompt = new Set(runs(SYSTEM_PROMPT, 4));
+    expect(runs(samples, 4).filter((r) => inPrompt.has(r))).toEqual([]);
+    const names = [...people.flatMap((p) => p.full_name.split(" ")), "Vellora", "Lantern"];
+    expect(names.filter((n) => new RegExp(`\\b${n}\\b`).test(SYSTEM_PROMPT))).toEqual([]);
+  });
+  it("describe each participant with only name, role and outside type", () => {
+    const base = { full_name: "A B", affiliation: null, app_role: null, kind: "internal" };
+    expect(describeParticipant({ ...base, app_role: "admin" })).toBe("A B (our team: founder)");
+    expect(describeParticipant({ ...base, app_role: "coordinator" })).toBe("A B (our team: coordinator)");
+    expect(describeParticipant({ ...base, app_role: "member" })).toBe("A B (our team)");
+    expect(describeParticipant({ ...base, kind: "external", affiliation: "supplier" })).toBe("A B (outside the team: supplier)");
+    const extra = { ...base, id: "secret-id", email: "a@example.com" };
+    const sent = userPrompt({ title: "T", meetingDate: "2026-01-01", participants: [extra], notes: "N" });
+    expect(sent).not.toMatch(/secret-id|a@example\.com/);
   });
 });
 

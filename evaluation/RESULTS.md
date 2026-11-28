@@ -120,3 +120,15 @@ One check **failed**: C6 was typed as a decision. No check was broken by guessin
 ## Known cause found after scoring
 
 The app sent participant **names only**. The model was not told who the founder is or who is from an outside organisation. This may have contributed to the founder-flag and outside-commitment misses; it has not been tested.
+
+## `extract-v2` (written after runs 1 to 3, not yet run live)
+
+Changes made because of the misses above:
+
+- The app now sends each participant's team role (founder and coordinator marked) or type of outside organisation, not just names. Emails and IDs are not sent.
+- A pending approval or decision is an action, and one obligation is one item.
+- A team member's follow-up on something that is not already an action is its own action.
+- Hedged and outside statements are kept as suggestions.
+- Clearer rules for event deadlines, dependencies from nearby lines, outside follow-ups, and who gave an outside promise. Decisions and suggestions get no dependency text.
+
+These rules were written **after seeing the v1 misses on these samples**. A test checks that the instructions copy no four-word run, person name or organisation name from the sample notes, but the rules are still shaped by them. Any v2 gain is not evidence of accuracy on new notes. The expected results are unchanged (v1.0).

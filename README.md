@@ -26,9 +26,11 @@ consistent. They are not trimmed.
 ## AI extraction
 
 Set `GEMINI_API_KEY` (server only) in `.env.local`. Without it, meeting capture
-still works and the Extract button is switched off. `GEMINI_MODEL` is optional.
+still works and the Extract button is switched off. `GEMINI_MODEL` is optional;
+the default is `gemini-3.5-flash-lite`.
 
-Notes and participant names are sent to Google Gemini. On the free tier Google
+The meeting title, date, notes and participants (names, team role or type of
+outside contact) are sent to Google Gemini. Emails are not sent. On the free tier Google
 may use this content to improve its products, so use synthetic data only.
 
 What the app does with a reply:
@@ -42,7 +44,8 @@ What the app does with a reply:
 - Extraction creates suggestions only, never tasks.
 - A failed run is recorded and leaves the notes and earlier suggestions alone.
 
-Run `npm test` for the checks that do not need the AI service.
+Run `npm test` for the checks that do not need the AI service. Scored live runs,
+including the misses, are in [`evaluation/RESULTS.md`](evaluation/RESULTS.md).
 
 ## Run locally
 

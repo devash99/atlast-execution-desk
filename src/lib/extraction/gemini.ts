@@ -3,7 +3,7 @@ import { SYSTEM_PROMPT } from "./prompt";
 import { AiResponse, geminiSchema, type AiItem } from "./schema";
 
 export const PROVIDER = "google-gemini";
-export const modelName = () => process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
+export const modelName = () => process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 export const isConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 
 export type ExtractionResult =

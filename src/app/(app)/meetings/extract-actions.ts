@@ -21,7 +21,7 @@ export async function extractActions(meetingId: string): Promise<ExtractState> {
   if (!meeting) return { error: "That meeting wasn't found." };
 
   const supabase = await createClient();
-  const { data: people, error: peopleError } = await supabase.from("people").select("id, full_name").eq("is_active", true);
+  const { data: people, error: peopleError } = await supabase.from("people").select("id, full_name, kind, affiliation, app_role").eq("is_active", true);
   if (peopleError) return { error: "Extraction didn't start. Your notes are saved. Try again." };
   const present = new Set(meeting.meeting_participants.map((p) => p.person_id));
 
@@ -29,7 +29,7 @@ export async function extractActions(meetingId: string): Promise<ExtractState> {
   const result = await extractWithGemini(userPrompt({
     title: meeting.title,
     meetingDate: meeting.meeting_date,
-    participants: people.filter((p) => present.has(p.id)).map((p) => p.full_name),
+    participants: people.filter((p) => present.has(p.id)),
     notes: meeting.raw_notes,
   }), model);
 
