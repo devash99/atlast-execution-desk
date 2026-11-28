@@ -14,6 +14,9 @@ export type Request = {
 };
 
 const TYPE_NAME = { decision: "Decision", approval: "Approval", action: "Action" };
+/** True when the reason only repeats the title, so printing it again would add nothing. */
+const repeatsTitle = (r: Request) => plain(r.reason) === plain(r.title);
+const plain = (text: string) => text.trim().replace(/[.!]+$/, "").toLowerCase();
 const taskHref = (id: string) => `/tracker?state=all&task=${id}`;
 
 function Chain({ steps }: { steps: Step[] }) {
@@ -46,7 +49,7 @@ function Card({ request, position, total, isFounder, action: { act, pending } }:
     <article aria-labelledby="request-title" className="rounded-[10px] border-2 border-ink bg-surface p-5 sm:p-6">
       <p className="border-b border-line pb-3 text-[15px] text-body">{TYPE_NAME[request.type]}, {position} of {total}</p>
       <h2 id="request-title" className="mt-4 break-words text-xl font-bold leading-snug sm:text-[22px]">{request.title}</h2>
-      <p className="mt-2 break-words text-[17px] text-body">{request.reason}</p>
+      {!repeatsTitle(request) && <p className="mt-2 break-words text-[17px] text-body">{request.reason}</p>}
       <p className="mt-1 text-sm text-muted">{request.facts}</p>
       {request.steps.length > 0 && <Chain steps={request.steps} />}
 
@@ -124,7 +127,7 @@ export function FounderQueue({ requests, isFounder }: { requests: Request[]; isF
                   <p className="break-words font-semibold">
                     <span className="mr-2 inline-block rounded-md border border-line bg-side px-2 py-0.5 text-[13px] text-body">{TYPE_NAME[r.type]}</span>{r.title}
                   </p>
-                  <p className="mt-0.5 break-words text-[15px] text-body">{r.reason}</p>
+                  {!repeatsTitle(r) && <p className="mt-0.5 break-words text-[15px] text-body">{r.reason}</p>}
                 </div>
                 <button type="button" className="btn btn-quiet btn-small" aria-label={`Show request: ${r.title}`}
                   onClick={() => { setChosen(r.id); window.scrollTo({ top: 0 }); }}>Show</button>
