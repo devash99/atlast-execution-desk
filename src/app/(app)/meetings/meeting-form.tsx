@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { CATEGORIES, characterCount, NOTES_LIMIT, normaliseLineBreaks, type MeetingFormValues } from "@/lib/meetings/schema";
 import { saveMeeting, type MeetingFormState } from "./actions";
+import { DiscussionField } from "./discussion-field";
 
 export type PersonOption = { id: string; name: string; affiliation: string | null; external: boolean };
 
@@ -11,12 +12,13 @@ function FieldError({ id, text }: { id: string; text?: string }) {
   return text ? <p id={id} className="mt-1.5 text-[15px] font-semibold text-danger">{text}</p> : null;
 }
 
-export function MeetingForm({ meetingId, initial, people, cancelHref }: {
-  meetingId: string | null; initial: MeetingFormValues; people: PersonOption[]; cancelHref: string;
+export function MeetingForm({ meetingId, initial, people, cancelHref, aiConfigured }: {
+  meetingId: string | null; initial: MeetingFormValues; people: PersonOption[]; cancelHref: string; aiConfigured: boolean;
 }) {
   const [state, action, pending] = useActionState<MeetingFormState, FormData>(
     saveMeeting.bind(null, meetingId), { values: initial, attempt: 0 });
   const [notes, setNotes] = useState(initial.rawNotes);
+  const [points, setPoints] = useState(initial.discussionPoints);
   const alert = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (state.attempt > 0) alert.current?.focus(); }, [state.attempt]);
 
@@ -63,11 +65,7 @@ export function MeetingForm({ meetingId, initial, people, cancelHref }: {
             </p>
             <FieldError id="rawNotes-error" text={errors?.rawNotes} />
           </div>
-          <div>
-            <label htmlFor="discussionPoints" className="label">Key discussion points <span className="font-normal text-muted">(optional)</span></label>
-            <textarea id="discussionPoints" name="discussionPoints" rows={3} defaultValue={values.discussionPoints} className="field" {...invalid("discussionPoints")} />
-            <FieldError id="discussionPoints-error" text={errors?.discussionPoints} />
-          </div>
+          <DiscussionField value={points} onChange={setPoints} notes={notes} error={errors?.discussionPoints} aiConfigured={aiConfigured} />
           <div>
             <label htmlFor="followUpRequirements" className="label">Follow-up requirements <span className="font-normal text-muted">(optional)</span></label>
             <textarea id="followUpRequirements" name="followUpRequirements" rows={3} defaultValue={values.followUpRequirements} className="field" {...invalid("followUpRequirements")} />

@@ -61,7 +61,7 @@ Items are scored before any human review. The model is not asked for due dates, 
 | Dependency errors | 2/9 (22.2%), both missing values |
 | Invented field values | 0 |
 | Follow-ups | None expected, none returned |
-| Discussion points and follow-up requirements | Not scored: the app does not extract them. A person types them in. |
+| Discussion points and follow-up requirements | Not scored: at the time of these runs the app did not extract them. A person typed them in. A separate discussion-point draft was added afterwards and has not been scored. |
 
 Field errors:
 

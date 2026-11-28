@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NoPermission } from "@/components/no-permission";
 import { formatDate } from "@/lib/dates";
-import { getMeeting, listPeople } from "@/lib/meetings/queries";
+import { runOutdated } from "@/lib/extraction/outdated";
+import { getMeeting, latestRun, listPeople } from "@/lib/meetings/queries";
 import { listActiveDecisions, listReviewItems, listWaitableTasks } from "@/lib/review/queries";
 import { isStaff, requireViewer } from "@/lib/viewer";
+import { OutdatedNotice } from "../../meetings/outdated-notice";
 import { Workspace } from "./workspace";
 
 export const metadata: Metadata = { title: "Review meeting | Execution Desk" };
@@ -16,8 +18,8 @@ export default async function ReviewMeetingPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
-  const [items, people, tasks, decisions] = await Promise.all([
-    listReviewItems(meeting.id), listPeople(), listWaitableTasks(), listActiveDecisions(),
+  const [items, people, tasks, decisions, run] = await Promise.all([
+    listReviewItems(meeting.id), listPeople(), listWaitableTasks(), listActiveDecisions(), latestRun(meeting.id),
   ]);
 
   return (
@@ -30,6 +32,7 @@ export default async function ReviewMeetingPage({ params }: { params: Promise<{ 
         </div>
         <Link href={`/meetings/${meeting.id}`} className="btn btn-quiet">Open meeting</Link>
       </div>
+      {run && runOutdated(run, meeting.raw_notes) && <OutdatedNotice completedAt={run.completed_at} />}
       <Workspace meetingId={meeting.id} notes={meeting.raw_notes} items={items} people={people} tasks={tasks} decisions={decisions} />
     </div>
   );

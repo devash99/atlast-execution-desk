@@ -3,12 +3,17 @@
 Meeting-to-Execution System, built as an internship assignment prototype.
 This is not an official ATLAST system. Use synthetic data only.
 
-**Status:** login, role-based access, meeting capture, AI extraction, human review
+**Status:** login, role-based access, meeting capture, AI extraction and discussion-point drafts, human review
 with approval, the tracker, member task updates, the Overview, the Follow-ups page
 and daily reminders are built.
 
 **Live site:** https://atlast-execution-desk.netlify.app (sign-in needed; logins
 are shared privately).
+
+## Documentation
+
+- [`docs/acceptance-tests.md`](docs/acceptance-tests.md): what was tested, where, and the limits
+- [`evaluation/RESULTS.md`](evaluation/RESULTS.md): scored AI runs on the sample meetings
 
 ## Pages
 
@@ -32,7 +37,7 @@ consistent. They are not trimmed.
 ## AI extraction
 
 Set `GEMINI_API_KEY` (server only) in `.env.local`. Without it, meeting capture
-still works and the Extract button is switched off. `GEMINI_MODEL` is optional;
+still works and the two AI buttons are switched off. `GEMINI_MODEL` is optional;
 the default is `gemini-3.5-flash-lite`.
 
 The meeting title, date, notes and participants (names, team role or type of
@@ -59,6 +64,22 @@ recheck the battery enclosure fit" as an open question. It should arguably be an
 action with no owner or date. No owner or date was invented. A reviewer can change
 the type. Until then, an unreviewed open question is not listed under the
 Overview's unverified commitments, so check the Review page too.
+
+### Discussion points
+
+On **New meeting** and **Edit meeting**, **Draft with AI** proposes key discussion
+points. It sends only the title and notes. The draft is shown as unchecked, and
+nothing is stored unless a person adds it to the box and saves the meeting. Typed
+text is never replaced. Without the AI, type the points by hand. This uses a
+separate instruction from item extraction. Its quality has **not** been scored.
+
+### Notes edited after a run
+
+Each AI run keeps its own copy of the notes it read. If the saved notes differ
+from the latest successful run's copy, the meeting and review pages say the run is
+out of date. A suggestion whose sentence is no longer in the notes is flagged on
+the review screen. It can still be approved after a person checks it, and it keeps
+its original sentence.
 
 ## Review and approval
 
@@ -275,6 +296,7 @@ it on Supabase.
 ## Checks
 
 ```bash
+npm test
 npm run lint
 npm run typecheck
 npm run build

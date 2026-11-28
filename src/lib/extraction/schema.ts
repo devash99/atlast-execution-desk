@@ -33,7 +33,7 @@ export type AiItem = z.infer<typeof AiItem>;
  */
 const LIMITS = new Set(["$schema", "minLength", "maxLength", "minItems", "maxItems", "pattern", "format"]);
 
-export function geminiSchema(): unknown {
+export function geminiSchema(shape: z.ZodType = AiResponse): unknown {
   // JSON.stringify drops a key when the replacer returns undefined. No field is named like a limit.
-  return JSON.parse(JSON.stringify(z.toJSONSchema(AiResponse), (key, value) => (LIMITS.has(key) ? undefined : value)));
+  return JSON.parse(JSON.stringify(z.toJSONSchema(shape), (key, value) => (LIMITS.has(key) ? undefined : value)));
 }

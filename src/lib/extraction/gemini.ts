@@ -1,4 +1,5 @@
 // Server only. The API key is read here and never sent to the browser.
+import type { z } from "zod";
 import { SYSTEM_PROMPT } from "./prompt";
 import { AiResponse, geminiSchema, type AiItem } from "./schema";
 
@@ -17,12 +18,15 @@ function endpoint(model: string) {
   return `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 }
 
-export async function extractWithGemini(prompt: string, model = modelName()): Promise<ExtractionResult> {
+type Reply<T> = { ok: true; value: T; raw: string } | { ok: false; message: string; raw: string | null };
+
+/** One request for a JSON reply. Nothing is returned unless the whole reply passes `check`. */
+export async function askGemini<T>(
+  request: { system: string; prompt: string; schema: unknown; check: z.ZodType<T> }, model = modelName(),
+): Promise<Reply<T>> {
   const fail = (message: string, raw: string | null = null) => ({ ok: false as const, message, raw });
   const key = process.env.GEMINI_API_KEY;
   if (!key) return fail("AI extraction is not set up on this server.");
-
-  const schema = geminiSchema();
 
   let response: Response;
   try {
@@ -30,9 +34,9 @@ export async function extractWithGemini(prompt: string, model = modelName()): Pr
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema },
+        systemInstruction: { parts: [{ text: request.system }] },
+        contents: [{ role: "user", parts: [{ text: request.prompt }] }],
+        generationConfig: { responseMimeType: "application/json", responseJsonSchema: request.schema },
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(50_000),
@@ -56,10 +60,15 @@ export async function extractWithGemini(prompt: string, model = modelName()): Pr
     text = (candidate.content?.parts ?? [])
       .filter((p: { thought?: boolean }) => !p.thought)
       .map((p: { text?: string }) => p.text ?? "").join("");
-    const parsed = AiResponse.safeParse(JSON.parse(text));
+    const parsed = request.check.safeParse(JSON.parse(text));
     if (!parsed.success) return fail("The AI reply was not in the expected format, so none of it was used.", text);
-    return { ok: true, items: parsed.data.items, raw: text };
+    return { ok: true, value: parsed.data, raw: text };
   } catch {
     return fail("The AI reply could not be read, so none of it was used.", (text || body).slice(0, 100_000));
   }
+}
+
+export async function extractWithGemini(prompt: string, model = modelName()): Promise<ExtractionResult> {
+  const reply = await askGemini({ system: SYSTEM_PROMPT, prompt, schema: geminiSchema(), check: AiResponse }, model);
+  return reply.ok ? { ok: true, items: reply.value.items, raw: reply.raw } : reply;
 }

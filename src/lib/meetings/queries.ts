@@ -41,3 +41,13 @@ export async function listSuggestions(meetingId: string) {
   if (error) throw new Error("Suggestions could not be loaded.");
   return data;
 }
+
+/** The latest successful AI run, with the notes it read. Each run keeps its own copy. */
+export async function latestRun(meetingId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("extraction_runs")
+    .select("notes_snapshot, completed_at").eq("meeting_id", meetingId).eq("status", "succeeded")
+    .order("completed_at", { ascending: false }).limit(1);
+  if (error) throw new Error("The AI run history could not be loaded.");
+  return (data[0] as { notes_snapshot: string; completed_at: string } | undefined) ?? null;
+}

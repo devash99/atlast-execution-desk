@@ -142,6 +142,11 @@ export function Workspace({ meetingId, notes, items, people, tasks, decisions }:
               <p className="text-sm text-muted">{kind(selected)}</p>
               <h3 className="mt-1 break-words text-xl font-bold leading-snug">{drafts[selected.id]?.description.trim() || selected.description}</h3>
             </header>
+            {selected.evidence_verified && !range && (
+              <p role="note" className="mx-5 mt-4 rounded-md bg-mark px-4 py-3 text-[15px] text-ink sm:mx-6">
+                <strong>This sentence isn&apos;t in the current notes.</strong> It was in the earlier version the item came from. Check before you approve.
+              </p>
+            )}
             <ItemForm item={selected} people={people} tasks={tasks} decisions={decisions} pending={pending} selection={selection}
               draft={drafts[selected.id] ?? newDraft(selected, people)}
               onChange={(draft) => setDrafts((all) => ({ ...all, [selected.id]: draft }))}

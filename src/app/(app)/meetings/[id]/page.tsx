@@ -5,10 +5,12 @@ import { NoPermission } from "@/components/no-permission";
 import { formatDate } from "@/lib/dates";
 import { isConfigured } from "@/lib/extraction/gemini";
 import { TASK_STATUS_LABEL } from "@/lib/extraction/labels";
-import { getMeeting, listPeople, listSuggestions } from "@/lib/meetings/queries";
+import { runOutdated } from "@/lib/extraction/outdated";
+import { getMeeting, latestRun, listPeople, listSuggestions } from "@/lib/meetings/queries";
 import { listOutcomes } from "@/lib/review/queries";
 import { isStaff, requireViewer } from "@/lib/viewer";
 import { ExtractPanel } from "../extract-panel";
+import { OutdatedNotice } from "../outdated-notice";
 import { Suggestions } from "../suggestions";
 
 // Extraction runs as an action on this page and can take most of a minute.
@@ -24,7 +26,9 @@ export default async function MeetingPage({ params, searchParams }: {
   const [{ id }, { saved }] = await Promise.all([params, searchParams]);
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
-  const [people, suggestions, outcomes] = await Promise.all([listPeople(), listSuggestions(meeting.id), listOutcomes(meeting.id)]);
+  const [people, suggestions, outcomes, run] = await Promise.all([
+    listPeople(), listSuggestions(meeting.id), listOutcomes(meeting.id), latestRun(meeting.id),
+  ]);
   const waiting = suggestions.filter((s) => s.review_status === "pending_review" || s.review_status === "needs_clarification").length;
   const nameById = new Map(people.map((p) => [p.id, p.name]));
   const present = new Set(meeting.meeting_participants.map((p) => p.person_id));
@@ -95,6 +99,7 @@ export default async function MeetingPage({ params, searchParams }: {
       <section aria-labelledby="suggestions-heading" className="mt-10">
         <h2 id="suggestions-heading" className="text-2xl font-bold tracking-tight">Suggestions</h2>
         <p className="mt-2 text-body">Suggestions aren&apos;t tasks until a person approves them.</p>
+        {run && runOutdated(run, meeting.raw_notes) && <OutdatedNotice completedAt={run.completed_at} />}
         <p className="mt-4">
           <Link href={`/review/${meeting.id}`} className="btn btn-primary">
             {waiting > 0 ? `Review ${waiting} ${waiting === 1 ? "item" : "items"}` : "Open review or add an item"}
