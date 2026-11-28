@@ -7,6 +7,9 @@ This is not an official ATLAST system. Use synthetic data only.
 with approval, the tracker, member task updates, the Overview, the Follow-ups page
 and daily reminders are built.
 
+**Live site:** https://atlast-execution-desk.netlify.app (sign-in needed; logins
+are shared privately).
+
 ## Pages
 
 | Page | Who | What it does |
@@ -49,6 +52,13 @@ What the app does with a reply:
 
 Run `npm test` for the checks that do not need the AI service. Scored live runs,
 including the misses, are in [`evaluation/RESULTS.md`](evaluation/RESULTS.md).
+
+One unscored check on the live site (28 November 2026, `gemini-3.5-flash-lite`,
+prompt `extract-v2`) used two sentences. The AI labelled "Someone needs to
+recheck the battery enclosure fit" as an open question. It should arguably be an
+action with no owner or date. No owner or date was invented. A reviewer can change
+the type. Until then, an unreviewed open question is not listed under the
+Overview's unverified commitments, so check the Review page too.
 
 ## Review and approval
 
@@ -272,5 +282,48 @@ npm run build
 
 ## Deploy on Netlify
 
-Import this repository in Netlify and add the two variables from `.env.example`.
 Build settings come from `netlify.toml`.
+
+1. Set up the database first (see **Database** above).
+2. In Netlify, import this repository.
+3. Under **Project configuration > Environment variables**, add:
+
+   | Variable | Notes |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key only |
+   | `GEMINI_API_KEY` | Server only. Select **Contains secret values**, set the **Production** value and keep the **Functions** scope |
+   | `GEMINI_MODEL` | Optional |
+
+   Leave the Gemini key's local development value empty, because Netlify does not
+   treat that value as secret
+   ([Netlify guide](https://docs.netlify.com/build/environment-variables/secrets-controller/)).
+   With only a Production value, deploy previews and branch deploys get no key.
+4. Deploy. A changed variable takes effect only after a new deploy.
+5. If a **Powered by Netlify** badge covers the page, check
+   **Project configuration > General > Powered by Netlify badge**. Whether it can
+   be turned off depends on the plan
+   ([Netlify guide](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/)).
+
+### Updating the live site
+
+With builds active, a push to the production branch (`main`) can deploy
+automatically. A commit message containing `[skip netlify]` skips that, and the
+next commit without it deploys the skipped changes too. To deploy by hand, use the
+trigger button on the project's **Deploys** page, then check the commit shown.
+
+When last checked (28 November 2026), a successful production deploy on the Free
+plan used 15 of 300 monthly credits, and site traffic and server use also use
+credits
+([Netlify guide](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/)).
+Check the current limits and the team's balance first. Do not add a paid plan
+without approval.
+
+### After a deploy
+
+- In a private window, the site shows the app's sign-in page.
+- A member sees only My Tasks. `/overview`, `/meetings` and `/tracker` are
+  refused, and `/tracker/export` downloads nothing.
+- The founder and coordinator Overview loads.
+- **Run now** twice adds no reminders the second time, if nothing changed between.
+- To check AI extraction, use a short fictional meeting. This adds records.
