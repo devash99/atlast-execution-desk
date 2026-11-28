@@ -5,9 +5,9 @@ import { signOut } from "../auth-actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const viewer = await requireViewer();
-  // Only pages that exist are listed. Overview and Follow-ups are added as they are built.
+  // Only pages that exist are listed. Follow-ups is added when it is built.
   const items = isStaff(viewer.role)
-    ? [{ href: "/meetings", label: "Meetings" }, { href: "/review", label: "Review" }, { href: "/tracker", label: "Tracker" }]
+    ? [{ href: "/overview", label: "Overview" }, { href: "/meetings", label: "Meetings" }, { href: "/review", label: "Review" }, { href: "/tracker", label: "Tracker" }]
     : [{ href: "/my-tasks", label: "My Tasks" }];
 
   return (

@@ -45,4 +45,4 @@ export async function requireViewer(): Promise<Viewer> {
   return result.viewer;
 }
 
-export const homeFor = (role: Role) => (isStaff(role) ? "/meetings" : "/my-tasks");
+export const homeFor = (role: Role) => (isStaff(role) ? "/overview" : "/my-tasks");

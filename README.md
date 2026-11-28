@@ -4,14 +4,15 @@ Meeting-to-Execution System, built as an internship assignment prototype.
 This is not an official ATLAST system. Use synthetic data only.
 
 **Status:** login, role-based access, meeting capture, AI extraction, human review
-with approval, the tracker and member task updates are built. The Follow-ups page,
-reminders and the Overview are not built yet.
+with approval, the tracker, member task updates and the Overview are built. The
+Follow-ups page and daily reminders are not built yet.
 
 ## Pages
 
 | Page | Who | What it does |
 |---|---|---|
 | `/login` | everyone | Sign in. There is no sign-up. |
+| `/overview` | founder, coordinator | What needs attention, from saved records. Their landing page |
 | `/meetings` | founder, coordinator | List, add, view and edit meetings |
 | `/review` | founder, coordinator | Check each item beside its source, then approve it |
 | `/tracker` | founder, coordinator | Filter, add and edit tasks, manage dependencies and follow-ups, export CSV |
@@ -91,6 +92,22 @@ task's status.
   formula are made plain text. The export is not a full backup.
 
 "Today" is the date in India.
+
+## Overview
+
+| View | What it lists |
+|---|---|
+| Needs founder | Open founder requests. The one holding up the most unfinished tasks comes first, then the earliest due date |
+| Overdue | Unfinished tasks due before today |
+| Blocked | Tasks with Blocked status; they can also be overdue |
+| Due soon | Unfinished tasks due today or in the next three days |
+| External follow-ups | Every open follow-up with an outside contact |
+| Unverified commitments | Actions waiting for review, plus any item marked Needs clarification, with the age of its meeting |
+| Pending actions | Count of Pending, In Progress and Blocked tasks |
+
+The views overlap, so their counts are not meant to be added up. Only the founder
+can answer a request. Answering closes the request; it does not approve or
+complete the task.
 
 ## Run locally
 

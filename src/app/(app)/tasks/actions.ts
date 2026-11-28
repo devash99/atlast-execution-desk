@@ -39,6 +39,7 @@ async function run<T>(
     console.error("task action failed", error.code);
     return { ok: false, message: error.code === "42501" ? NOT_ALLOWED : NOT_SAVED };
   }
+  revalidatePath("/overview");
   revalidatePath("/tracker");
   revalidatePath("/my-tasks");
   revalidatePath("/meetings", "layout");
