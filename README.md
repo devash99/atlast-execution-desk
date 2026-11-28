@@ -12,6 +12,7 @@ are shared privately).
 
 ## Documentation
 
+- [`docs/ATLAST-Execution-Desk-Documentation.pdf`](docs/ATLAST-Execution-Desk-Documentation.pdf): 6-page guide: use, review, automation, AI limits, sustainability, runbook. Its source and build script are in `docs/documentation/`
 - [`docs/acceptance-tests.md`](docs/acceptance-tests.md): what was tested, where, and the limits
 - [`evaluation/RESULTS.md`](evaluation/RESULTS.md): scored AI runs on the sample meetings
 

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ATLAST Execution Desk: Documentation</title>
+<style>
+@font-face{font-family:"PJS";src:url("../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");font-weight:200 800}
+@page{size:A4;margin:13mm 15mm 15mm;@bottom-left{content:"ATLAST Execution Desk. Internship assignment prototype, not an official ATLAST system. All data is synthetic.";font:7.5pt "PJS",sans-serif;color:#6b6a65}@bottom-right{content:counter(page) " of " counter(pages);font:7.5pt "PJS",sans-serif;color:#6b6a65}}
+*{box-sizing:border-box}
+body{margin:0;font:9pt/1.43 "PJS",sans-serif;color:#171714;text-rendering:geometricPrecision;word-spacing:.35pt}
+h1{font-size:21pt;line-height:1.15;margin:0 0 2mm;letter-spacing:-.01em}
+h2{font-size:13pt;margin:3.5mm 0 2mm;padding-top:1mm;break-after:avoid}
+h3{font-size:10pt;margin:3mm 0 1mm;break-after:avoid}
+p{margin:0 0 2mm}
+ol,ul{margin:0 0 2mm;padding-left:5mm}li{margin:0 0 1mm}
+table{width:100%;border-collapse:collapse;margin:1mm 0 2.5mm;font-size:8.5pt;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:1.5mm 2mm 1.5mm 0;border-bottom:.5pt solid #d9d7cf}
+th{font-weight:700;border-bottom:1pt solid #171714}
+tr{break-inside:avoid}
+figure{margin:2mm 0 3mm;break-inside:avoid}
+figure img{width:100%;border:.6pt solid #c9c7be;border-radius:1.5mm;display:block}
+figcaption{font-size:7.8pt;color:#6b6a65;margin-top:1mm}
+code{font-family:ui-monospace,monospace;font-size:8.2pt;overflow-wrap:anywhere}
+pre{font-size:7.6pt;line-height:1.35;background:#f5f4ef;padding:1.8mm;border-radius:1.5mm;white-space:pre-wrap;margin:1mm 0 2.5mm;break-inside:avoid}
+.lede{font-size:10.5pt;color:#45443f;max-width:160mm}
+.note{background:#fdf1c4;padding:2mm 3mm;border-radius:1.5mm}
+.page{break-before:page}
+.flow{display:flex;gap:1.5mm;align-items:stretch;margin:2mm 0 3mm}
+.flow div{flex:1;border:.8pt solid #171714;border-radius:1.5mm;padding:2mm;font-size:8pt;line-height:1.35}
+.flow div b{display:block;font-size:8.6pt}
+a{color:inherit}
+</style></head><body>
+
+<h1>ATLAST Execution Desk</h1>
+<p class="lede">A web app that turns meeting notes into reviewed commitments and follows them until they are done. The AI suggests. A person decides what becomes a task.</p>
+<p>Live app: <a href="https://atlast-execution-desk.netlify.app">atlast-execution-desk.netlify.app</a> (logins are shared privately). Code: <a href="https://github.com/devash99/atlast-execution-desk">github.com/devash99/atlast-execution-desk</a>. Every person, meeting and organisation in the demo is fictional.</p>
+
+<h2>1. How to use it</h2>
+<div class="flow">
+<div><b>Capture</b>Save the meeting and its notes</div>
+<div><b>Extract</b>The AI suggests items, or add them by hand</div>
+<div><b>Review</b>Check each item beside its source</div>
+<div><b>Track</b>Approved actions become tasks</div>
+<div><b>Follow up</b>Overview, follow-ups and daily reminders</div>
+</div>
+<table>
+<tr><th style="width:27mm">Role</th><th>What the role can do</th></tr>
+<tr><td>Founder (admin)</td><td>Everything the coordinator can do, and is the only one who can answer a founder request. Lands on the Overview.</td></tr>
+<tr><td>Coordinator</td><td>Meetings, extraction, review, tracker, dependencies, follow-ups, export and reminders. Lands on the Overview.</td></tr>
+<tr><td>Team member</td><td>My Tasks only: sees own tasks with the approved source sentence, changes status, records a blocker or completion, and asks for the founder's help.</td></tr>
+</table>
+<h3>After each meeting (coordinator or founder)</h3>
+<ol>
+<li><b>Meetings &gt; New meeting.</b> Enter the title, date, category, participants and the notes as they are. Add key discussion points and follow-up requirements, or select <b>Draft with AI</b> for the points. The draft is marked unchecked; nothing is stored until you edit it as needed and save.</li>
+<li>On the meeting page select <b>Extract actions</b>. The AI returns suggested actions, decisions, suggestions and open questions, each with a sentence from the notes. Nothing is a task yet.</li>
+<li><b>Review</b> one item at a time. Correct the type, owner, date, priority or wording. Then approve it, split it, reject it, or mark it <b>Needs clarification</b>. For anything missed, select the text in the notes and add an item.</li>
+<li>Where an outside contact is involved, add a follow-up and say who on the team will chase it. Tick <b>Needs the founder</b> only if the founder must decide, approve or act, and say what is needed.</li>
+</ol>
+<p>Approving an action creates one task. Approving a decision records a decision. Suggestions and open questions are only acknowledged.</p>
+<h3>Every day</h3>
+<ul>
+<li><b>Team members</b> open My Tasks and update their own work. Blocked needs a reason or an unfinished dependency.</li>
+<li><b>Coordinator</b> checks the Overview, then <b>Follow-ups</b>: copy a reminder draft, send it yourself, and mark it handled. The app sends no messages.</li>
+<li><b>Founder</b> opens the Overview, reads the first request and its source sentence, and writes a response. A response closes the request. It does not approve or complete the task.</li>
+</ul>
+
+<h2>2. Human review</h2>
+<figure><img src="review.png" style="width:70%" alt="Review screen with the notes on the left and the selected item on the right"><figcaption>Review: the source sentence is highlighted in the notes, next to the editable item. Screenshot from a local test setup with fictional data.</figcaption></figure>
+<table>
+<tr><th style="width:62mm">What needs a person</th><th>How the app enforces it</th></tr>
+<tr><td>Every task from a meeting</td><td>No bulk approval. Extraction can create suggestions only.</td></tr>
+<tr><td>A quote the AI got wrong</td><td>The database checks each quote against the saved notes. An unverified item cannot be approved until real text is selected.</td></tr>
+<tr><td>No owner or no due date</td><td>The value stays empty. Approval needs an explicit confirmation.</td></tr>
+<tr><td>A date worked out from words such as "Friday"</td><td>Fixed app rules propose the date and the reviewer confirms it. "Next week" stays undated.</td></tr>
+<tr><td>A first name two people share</td><td>Left unmatched for the reviewer to choose.</td></tr>
+<tr><td>Outside commitments</td><td>A follow-up with a named chaser, or a confirmation that none is needed or nobody is assigned.</td></tr>
+<tr><td>Founder attention</td><td>The AI may suggest it. Only a person can raise it.</td></tr>
+<tr><td>A changed decision</td><td>The reviewer picks the earlier decision it replaces. The old one is kept. Check tasks that relied on it.</td></tr>
+<tr><td>Notes edited after extraction</td><td>The last run is marked out of date, and a sentence no longer in the notes is flagged. Each run keeps the notes it read.</td></tr>
+<tr><td>Whether the AI understood the sentence</td><td><b>The app cannot check this.</b> A real quote does not prove the owner or meaning is right.</td></tr>
+</table>
+<h3>Task rules</h3>
+<p>Statuses are Pending, In progress, Blocked, Completed and Cancelled. Completion records who and when. Cancelling and reopening need a reason. When everything a blocked task waits for is done, it shows <b>Ready to unblock</b>, and a person changes the status. The app cannot delete a task, and the database writes each task's history. Every task from a meeting links to that meeting and its source item; a task added by hand in the Tracker is labelled <b>Manual</b>.</p>
+<p>Approval runs as one database transaction: the task, dependencies and follow-up are saved together or not at all. Repeating it returns the first task.</p>
+
+<h2>3. Overview, follow-ups and automation</h2>
+<figure><img src="overview.png" style="width:70%" alt="Founder Overview with one request shown first and other views in a side column"><figcaption>Founder Overview. Screenshot from a local test setup with fictional data. Counts differ from the live demo.</figcaption></figure>
+<table>
+<tr><th style="width:40mm">View</th><th>Rule ("today" is the date in India)</th></tr>
+<tr><td>Needs founder</td><td>Open requests for a decision, approval or action, with what is needed</td></tr>
+<tr><td>Overdue / Due soon</td><td>Unfinished and due before today / due today through three days ahead (this window is our design choice)</td></tr>
+<tr><td>Blocked</td><td>Status is Blocked; it may also be overdue</td></tr>
+<tr><td>External follow-ups</td><td>Every open follow-up with an outside contact, including later and undated ones</td></tr>
+<tr><td>Unverified commitments</td><td>Possible actions awaiting review, and anything needing clarification, with age</td></tr>
+<tr><td>Pending actions</td><td>All Pending, In progress and Blocked tasks</td></tr>
+</table>
+<p>The views read saved records and can overlap, so their counts should not be added together.</p>
+<h3>The two automations</h3>
+<p><b>Notes to tracker.</b> AI extraction, a quote check, human review, then the approved action appears in the tracker without being typed again.</p>
+<p><b>Daily reminder queue.</b> A database job scheduled for 8:00 AM India time. It uses no AI or outside service and <b>sends nothing</b>.</p>
+<ul>
+<li>It drafts a message for each dated, unfinished task or open follow-up that is overdue or due within three days. Drafts are addressed to a team member, or say that nobody is assigned.</li>
+<li>One reminder per item, type and due date, so a rerun adds no duplicates. When a task and its follow-up share a date, only the follow-up gets one.</li>
+<li>Reminders that no longer apply are marked out of date. Marking one handled does not change the task.</li>
+<li>Each run is recorded. A failed run keeps no partial changes. <b>Run now</b> does the same work by hand, and the page warns when the last success is stale.</li>
+</ul>
+<p class="note">At the time of writing, manual runs had been checked on the live site. The 8:00 AM schedule was set and active but its first run had not been confirmed.</p>
+
+<h2 style="break-before:page;margin-top:0">4. How it is built</h2>
+<table>
+<tr><th style="width:32mm">Part</th><th>Choice and job</th></tr>
+<tr><td>Web app</td><td>Next.js and TypeScript, styled with Tailwind CSS, hosted on Netlify. Changes go through server actions that check the role.</td></tr>
+<tr><td>Data and sign-in</td><td>Supabase (PostgreSQL and Auth). Public sign-up is off.</td></tr>
+<tr><td>AI</td><td>Google Gemini (default <code>gemini-3.5-flash-lite</code>) behind one small server module. Zod checks that each reply has the expected format; otherwise all of it is rejected.</td></tr>
+<tr><td>Automation</td><td>Supabase Cron calls a database function.</td></tr>
+</table>
+<p><b>Access control.</b> All 12 tables have row-level security, which is the database's own rule for who may read each row. Signed-in users cannot write to tables directly; changes go through database functions that check the caller. The app uses no Supabase service-role key. The AI key stays on the server.</p>
+<p><b>Main records.</b> People (who need not have a login), meetings and participants, AI runs, extracted items, decisions, tasks, dependencies, follow-ups, reminders, job runs and history. An AI suggestion and an official task are separate records, and the AI's original reply for an item is kept.</p>
+<h2 style="margin-top:4mm">5. AI limits and sample results</h2>
+<p>Three realistic fictional meetings were written for the test, with expected results fixed before the AI instructions were tuned: a <b>prototype integration review</b> (open question, approval blocker, two owners in one sentence, "next week"), a <b>hydrogen components supplier check-in</b> (suggestion, conditional promise, outside owner, missing deadline), and a <b>mentor and incubator review</b> (founder decision, tentative promise, reversed decision, outside follow-up). Notes and expected results are in <code>samples/</code>.</p>
+<table>
+<tr><th>Measure (one run per meeting)</th><th style="width:34mm">First instructions</th><th style="width:34mm">Revised instructions</th></tr>
+<tr><td>Expected items matched</td><td>24 of 26</td><td>25 of 26 (one supplier statement missed)</td></tr>
+<tr><td>Correct item type</td><td>23 of 25</td><td>24 of 26</td></tr>
+<tr><td>Quote found in the notes</td><td>25 of 25</td><td>26 of 26</td></tr>
+<tr><td>Owner errors in the AI's reply</td><td>1 of 24</td><td>0 of 25</td></tr>
+<tr><td>Owner errors as saved by the app</td><td>1 of 24</td><td>8 of 25, caused by an app fault</td></tr>
+<tr><td>Date errors</td><td>3 of 24 (6 counting exact wording)</td><td>3 of 25</td></tr>
+<tr><td>Dependency errors</td><td>4 of 24</td><td>3 of 25</td></tr>
+<tr><td>Invented field values</td><td>1</td><td>1</td></tr>
+</table>
+<p>The fault removed correct owners when the AI returned a full name and the notes used a first name. It was fixed; replaying the same saved replies, with no new AI calls, gave 0 of 25 saved owner errors. That is a replay, not a new run. Two "must not happen" checks still failed with the revised instructions: one chase was returned as a second action, and a follow-up date was saved as a task deadline.</p>
+<p><b>What these numbers do not show.</b> The same person-and-AI team wrote the samples and the app, the instructions were revised after seeing misses on them, and there was one run per meeting. This is not an independent test and does not show accuracy on real meeting notes. Discussion-point drafts have not been scored. Follow-up details were often incomplete. Full tables, including regressions, are in <code>evaluation/RESULTS.md</code>.</p>
+<p><b>Data warning.</b> Extraction sends the title, date, notes and participants (names and team role or outside type; no emails) to Gemini. The discussion draft sends only the title and notes. On the free tier Google may use this content to improve its products, so use synthetic data only. Real company notes need a decision by the company on an AI service and its data terms first. The AI is told to treat notes as data, which cannot guarantee that text in the notes never sways it; it has no power to create tasks.</p>
+
+<h2>6. Sustainability: the six questions</h2>
+<table>
+<tr><th style="width:42mm">Question</th><th>Answer</th></tr>
+<tr><td><b>How will future meeting notes be entered?</b></td><td>The coordinator or founder pastes or types them into New meeting, up to 30,000 characters per meeting. Notes taken anywhere can be pasted in. The app does not record or transcribe audio. In this proposed routine, the coordinator enters and reviews notes soon after each meeting.</td></tr>
+<tr><td><b>How will tasks be updated?</b></td><td>Owners with a login update their own tasks in My Tasks. For people without one, including outside contacts, the coordinator updates the task. The founder and coordinator can edit, reassign, cancel and reopen. Each change is kept in history.</td></tr>
+<tr><td><b>How will reminders and follow-ups work?</b></td><td>Each follow-up links to a meeting or task and names an outside contact and, where known, a team chaser and date. The daily job drafts reminders. A person copies, sends and marks them handled, then records the follow-up's outcome. Undated work gets no reminder, so check the Needs clarification filter in the Tracker and the open follow-ups.</td></tr>
+<tr><td><b>What requires human review?</b></td><td>Every AI suggestion and discussion draft; gaps and worked-out dates; outside follow-ups; founder requests; replaced decisions; Ready to unblock; sending any message. Section 2 gives the rules.</td></tr>
+<tr><td><b>What happens if automation fails?</b></td><td>See the table below. Extraction and reminders are helpers: meetings, review and the tracker work without either.</td></tr>
+<tr><td><b>How can it be maintained without depending on one individual?</b></td><td>Rules live in the app and database, not in someone's memory. Source, database changes, scripts, tests and the runbook are in the repository. <b>Today the demo runs on the developer's personal GitHub, Supabase, Netlify and Google accounts.</b> It stops depending on that person only after the handover below, with at least two company people holding owner access.</td></tr>
+</table>
+<table>
+<tr><th style="width:42mm">Failure</th><th>What happens and what to do</th></tr>
+<tr><td>AI down, over its free limit, slow or unreadable reply</td><td>The screen says so. Saved notes and earlier suggestions stay; a failed extraction run is recorded. Select text in the notes to add items by hand and review them as usual. Try the AI later.</td></tr>
+<tr><td>AI misses or misreads something</td><td>Read the notes during review. Add, correct, split or reject.</td></tr>
+<tr><td>A save fails</td><td>The app does not report it as saved. Try again; if it repeats, check Supabase.</td></tr>
+<tr><td>Daily job fails or does not run</td><td>Follow-ups &gt; Reminders shows the stale or failed state. Select <b>Run now</b>, then check the job records (runbook).</td></tr>
+<tr><td>Database paused</td><td>Supabase may pause a free project after a week of low activity. Nothing runs until someone resumes it in Supabase.</td></tr>
+<tr><td>Website host unavailable or out of free credits</td><td>The data stays in Supabase. A technical person can run the app on a computer from the repository using the same project.</td></tr>
+</table>
+<p><b>Free tools.</b> The prototype was built on free plans of Supabase, Netlify, Gemini and GitHub, and its core use needs no paid subscription. Free plans have limits that can change, so check them before relying on the app. If the AI quota is a problem, the manual path replaces it. This prototype is not sized or tested for production use.</p>
+
+<div style="break-inside:avoid">
+<h2>7. Runbook</h2>
+<p>For a technical maintainer with owner access. Setup, deployment and reset steps are in <code>README.md</code>. SQL runs in the Supabase SQL editor.</p>
+<h3>Reminder job</h3>
+<pre>select jobname, schedule, active from cron.job;   -- daily-reminders, 30 2 * * * (GMT) = 8:00 AM IST
+select run_date, status, summary, error_message, completed_at
+from public.automation_runs order by completed_at desc limit 10;</pre>
+<p>If the schedule is missing, run the <code>_reminder_schedule.sql</code> migration again.</p>
+</div>
+<h3>Add or remove a user</h3>
+<p>To add: create the account in Supabase Authentication with a strong password, then link it to the person. There is no user screen in the app. A person new to the app also needs a <code>people</code> row (name, and <code>kind</code> internal or external).</p>
+<pre>update public.people set auth_user_id = '&lt;user id from Authentication&gt;', app_role = 'member', email = '&lt;lowercase email&gt;'
+where full_name = '&lt;name&gt;' and kind = 'internal';          -- role: admin, coordinator or member</pre>
+<p>To remove: first reassign their open tasks and follow-ups. Then run the line below, which stops app access and keeps history, and disable or delete the sign-in in Authentication.</p>
+<pre>update public.people set is_active = false where full_name = '&lt;name&gt;';</pre>
+<h3>Export, backup and restore</h3>
+<p>The Tracker's CSV is a task list, <b>not a backup</b>. <code>supabase/reset_demo.sql</code> saves records inside the database before erasing and reloading demo data; <code>restore_demo.sql</code> returns the latest copy. Both erase current records and need a typed confirmation. They were tested only on local PostgreSQL. Inside-database copies are lost with the project and exclude people and logins. Before real use, set up and test a full backup outside Supabase.</p>
+<h3>Change the AI key or model</h3>
+<p>Create a new key in Google AI Studio, replace <code>GEMINI_API_KEY</code> in Netlify's environment variables as a secret, redeploy, test with a fictional meeting, then delete the old key. To change model, set <code>GEMINI_MODEL</code> and redeploy. Run the three samples again and record the results before relying on it. Never put a key in chat, code or a screenshot.</p>
+<h3>Handover to ATLAST-controlled accounts</h3>
+<ol>
+<li>Create company-owned GitHub, Supabase, Netlify and Google AI accounts with at least two owners.</li>
+<li>Move the repository. Transfer the Supabase project, or create a new one from the migrations and plan the data move separately.</li>
+<li>Connect Netlify to the moved repository and set all variables, with a new AI key.</li>
+<li>Replace the demo logins, change every password, and remove the developer's access when the checks in the README pass.</li>
+</ol>
+<h3>What has been tested, and what has not</h3>
+<p>On a fresh copy of the code, 103 unit tests, lint, type check and build passed. Database, browser, reset and restore tests passed on a local stand-in, including two approvals and two reminder runs at the same moment. On the live database, read-only checks found row-level security on all tables, no direct write rights for app users, and no direct task or meeting reads for the member account. The browser test harness is not in the repository. A new hosted setup from nothing, a restore on Supabase, writes against live access rules, a full accessibility audit and load were not tested. <code>docs/acceptance-tests.md</code> has the result of each acceptance test.</p>
+<h3>Known limits</h3>
+<ul>
+<li>Likely duplicates are flagged only when the quote is exactly the same.</li>
+<li>No email or messaging, audio, calendar link, user-management screen or in-app undo for an approved item.</li>
+<li>Reminders cover dated work only. The queue is useful only if someone opens it.</li>
+<li>Supabase's leaked-password check is off in the demo. Use long, unique passwords.</li>
+<li>The plan listed the shadcn/ui component library; the interface uses its own components with Tailwind instead.</li>
+</ul>
+</body></html>
