@@ -45,6 +45,7 @@ export async function extractWithGemini(prompt: string, model = modelName()): Pr
   const body = await response.text();
   if (!response.ok) {
     if (response.status === 429) return fail("The AI service's free limit has been reached. Try again later.", body.slice(0, 4000));
+    if (response.status === 503) return fail("The AI service is busy right now. Try again in a few minutes.", body.slice(0, 4000));
     return fail(`The AI service returned an error (HTTP ${response.status}).`, body.slice(0, 4000));
   }
 
