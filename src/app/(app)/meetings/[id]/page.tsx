@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { NoPermission } from "@/components/no-permission";
 import { formatDate } from "@/lib/dates";
 import { isConfigured } from "@/lib/extraction/gemini";
+import { TASK_STATUS_LABEL } from "@/lib/extraction/labels";
 import { getMeeting, listPeople, listSuggestions } from "@/lib/meetings/queries";
+import { listOutcomes } from "@/lib/review/queries";
 import { isStaff, requireViewer } from "@/lib/viewer";
 import { ExtractPanel } from "../extract-panel";
 import { Suggestions } from "../suggestions";
@@ -22,7 +24,8 @@ export default async function MeetingPage({ params, searchParams }: {
   const [{ id }, { saved }] = await Promise.all([params, searchParams]);
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
-  const [people, suggestions] = await Promise.all([listPeople(), listSuggestions(meeting.id)]);
+  const [people, suggestions, outcomes] = await Promise.all([listPeople(), listSuggestions(meeting.id), listOutcomes(meeting.id)]);
+  const waiting = suggestions.filter((s) => s.review_status === "pending_review" || s.review_status === "needs_clarification").length;
   const nameById = new Map(people.map((p) => [p.id, p.name]));
   const present = new Set(meeting.meeting_participants.map((p) => p.person_id));
   const names = people.filter((p) => present.has(p.id))
@@ -57,9 +60,46 @@ export default async function MeetingPage({ params, searchParams }: {
           {section("Follow-up requirements", meeting.follow_up_requirements)}
         </div>
       </div>
+      {(outcomes.tasks.length > 0 || outcomes.decisions.length > 0) && (
+        <section aria-labelledby="outcomes-heading" className="mt-10">
+          <h2 id="outcomes-heading" className="text-2xl font-bold tracking-tight">Outcomes</h2>
+          {outcomes.decisions.length > 0 && (
+            <>
+              <h3 className="mt-4 text-[17px] font-bold">Decisions</h3>
+              <ul className="mt-2 border-t border-line">
+                {outcomes.decisions.map((d) => (
+                  <li key={d.id} className="border-b border-line py-3">
+                    {d.description}{d.status !== "active" && <span className="text-muted"> ({d.status === "superseded" ? "replaced by a later decision" : d.status})</span>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {outcomes.tasks.length > 0 && (
+            <>
+              <h3 className="mt-6 text-[17px] font-bold">Tasks</h3>
+              <ul className="mt-2 border-t border-line">
+                {outcomes.tasks.map((t) => (
+                  <li key={t.id} className="border-b border-line py-3">
+                    <p className="font-semibold">{t.title}</p>
+                    <p className="text-[15px] text-muted">
+                      {t.owner ?? "No owner"}, {t.due ? `due ${formatDate(t.due)}` : "no due date"}, {TASK_STATUS_LABEL[t.status] ?? t.status}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
       <section aria-labelledby="suggestions-heading" className="mt-10">
         <h2 id="suggestions-heading" className="text-2xl font-bold tracking-tight">Suggestions</h2>
-        <p className="mt-2 text-body">Suggestions aren&apos;t tasks. Reviewing and approving them isn&apos;t built yet.</p>
+        <p className="mt-2 text-body">Suggestions aren&apos;t tasks until a person approves them.</p>
+        <p className="mt-4">
+          <Link href={`/review/${meeting.id}`} className="btn btn-primary">
+            {waiting > 0 ? `Review ${waiting} ${waiting === 1 ? "item" : "items"}` : "Open review or add an item"}
+          </Link>
+        </p>
         <div className="mt-6">
           <ExtractPanel meetingId={meeting.id} hasSuggestions={suggestions.length > 0} configured={isConfigured()} />
         </div>

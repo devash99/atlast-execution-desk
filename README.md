@@ -3,10 +3,9 @@
 Meeting-to-Execution System, built as an internship assignment prototype.
 This is not an official ATLAST system. Use synthetic data only.
 
-**Status:** login, role-based access, meeting capture and AI extraction of
-suggestions are built. Extraction has not yet been run against the live AI
-service. Review and approval, tracking, follow-ups, reminders and the Overview
-are not built yet. My Tasks is a placeholder.
+**Status:** login, role-based access, meeting capture, AI extraction and human
+review with approval are built. The tracker, member task updates, follow-up pages,
+reminders and the Overview are not built yet. My Tasks is a placeholder.
 
 ## Pages
 
@@ -14,6 +13,7 @@ are not built yet. My Tasks is a placeholder.
 |---|---|---|
 | `/login` | everyone | Sign in. There is no sign-up. |
 | `/meetings` | founder, coordinator | List, add, view and edit meetings |
+| `/review` | founder, coordinator | Check each item beside its source, then approve it |
 | `/my-tasks` | any signed-in user | Placeholder |
 | `/status` | everyone | Supabase connection check |
 
@@ -46,6 +46,23 @@ What the app does with a reply:
 
 Run `npm test` for the checks that do not need the AI service. Scored live runs,
 including the misses, are in [`evaluation/RESULTS.md`](evaluation/RESULTS.md).
+
+## Review and approval
+
+Nothing becomes a task until the founder or coordinator approves it, one item at
+a time. A reviewer can correct, reject, ask for clarification, split, or add an
+item from text in the notes (this works without the AI).
+
+The database enforces these rules, not only the screen:
+
+- Approving an action creates one task linked to its meeting and source item.
+  Approving it again, even at the same moment, returns that task.
+- The task, its dependencies and its follow-up are saved together or not at all.
+- The supporting quote must be exact text from the notes.
+- A missing owner or date, a worked-out date, an unassigned follow-up person, or
+  skipping a follow-up for an outside commitment each needs a confirmation.
+- A new decision can replace an earlier one. The earlier record is kept.
+- The AI's original reply for an item is never overwritten.
 
 ## Run locally
 
@@ -83,10 +100,10 @@ Passwords are shared privately and never committed.
 - Founder and coordinator can read all records. Members cannot read tables
   directly; they get only their own tasks through `my_tasks()`.
 - Signed-in users cannot write to any table directly. Changes go through database
-  functions that check who is calling. So far only `save_meeting()` writes.
+  functions that check who is calling.
 - Accounts that are not linked to a person see nothing.
-- Supabase's advisor warns that signed-in users can run `save_meeting()` and
-  `my_tasks()`. This is intended; each limits access by caller.
+- Supabase's advisor warns that signed-in users can run these functions with
+  elevated rights. This is intended; each one checks or limits access by caller.
 - A new table must enable row-level security and revoke the default grants, as in
   the access migration.
 
@@ -94,6 +111,9 @@ Passwords are shared privately and never committed.
 
 `supabase/tests/access_tests.sql` checks roles and constraints, then rolls
 everything back. Run it after `seed.sql` and before linking demo accounts.
+`tests/extraction_tests.sql` and `tests/review_tests.sql` test those functions
+on a local database. Do not run them on a project with linked demo accounts.
+
 `tests/local_stub.sql` is only for testing on a plain local PostgreSQL. Never run
 it on Supabase.
 

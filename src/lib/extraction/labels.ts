@@ -26,3 +26,7 @@ export const FLAG_LABEL: Record<string, string> = {
   founder_decision_suggested: "May need a founder decision",
   changes_earlier_decision: "May change an earlier decision",
 };
+
+export const TASK_STATUS_LABEL: Record<string, string> = {
+  pending: "pending", in_progress: "in progress", blocked: "blocked", completed: "completed", cancelled: "cancelled",
+};
