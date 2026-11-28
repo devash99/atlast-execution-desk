@@ -1,7 +1,6 @@
 // Server only. The API key is read here and never sent to the browser.
-import { z } from "zod";
 import { SYSTEM_PROMPT } from "./prompt";
-import { AiResponse, type AiItem } from "./schema";
+import { AiResponse, geminiSchema, type AiItem } from "./schema";
 
 export const PROVIDER = "google-gemini";
 export const modelName = () => process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
@@ -23,8 +22,7 @@ export async function extractWithGemini(prompt: string, model = modelName()): Pr
   const key = process.env.GEMINI_API_KEY;
   if (!key) return fail("AI extraction is not set up on this server.");
 
-  const schema: Record<string, unknown> = z.toJSONSchema(AiResponse);
-  delete schema.$schema;
+  const schema = geminiSchema();
 
   let response: Response;
   try {

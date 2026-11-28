@@ -59,8 +59,10 @@ export default async function MeetingPage({ params, searchParams }: {
       </div>
       <section aria-labelledby="suggestions-heading" className="mt-10">
         <h2 id="suggestions-heading" className="text-2xl font-bold tracking-tight">Suggestions</h2>
-        <p className="mb-4 mt-1 text-body">Suggestions aren&apos;t tasks. Reviewing and approving them isn&apos;t built yet.</p>
-        <ExtractPanel meetingId={meeting.id} hasSuggestions={suggestions.length > 0} configured={isConfigured()} />
+        <p className="mt-2 text-body">Suggestions aren&apos;t tasks. Reviewing and approving them isn&apos;t built yet.</p>
+        <div className="mt-6">
+          <ExtractPanel meetingId={meeting.id} hasSuggestions={suggestions.length > 0} configured={isConfigured()} />
+        </div>
         {suggestions.length > 0 && <Suggestions items={suggestions} names={nameById} />}
       </section>
     </div>

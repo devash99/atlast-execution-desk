@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkItem, type Person } from "../src/lib/extraction/check";
 import { deriveDueDate } from "../src/lib/extraction/dates";
 import { extractWithGemini } from "../src/lib/extraction/gemini";
-import type { AiItem } from "../src/lib/extraction/schema";
+import { AiResponse, geminiSchema, type AiItem } from "../src/lib/extraction/schema";
 
 const people: Person[] = (JSON.parse(readFileSync("samples/people.json", "utf8")) as { full_name: string }[])
   .map((p, i) => ({ id: `p${i}`, full_name: p.full_name }));
@@ -31,6 +31,26 @@ describe("date rules", () => {
   });
   it("leaves a range of days undated", () => {
     expect(deriveDueDate("23 or 24 November", "2026-11-17").dueDate).toBeNull();
+  });
+});
+
+describe("reply shape sent to Gemini", () => {
+  const sent = JSON.stringify(geminiSchema());
+  it("has no length or list limits", () => {
+    expect(sent).not.toMatch(/"(\$schema|minLength|maxLength|minItems|maxItems|pattern|format)"/);
+  });
+  it("keeps every field, the allowed values and the required list", () => {
+    const s = geminiSchema() as { properties: { items: { items: { properties: object; required: string[] } } } };
+    const fields = Object.keys(AiResponse.shape.items.element.shape);
+    expect(Object.keys(s.properties.items.items.properties)).toEqual(fields);
+    expect(s.properties.items.items.required).toEqual(fields);
+    expect(sent).toContain('"open_question"');
+    expect(sent).toContain('"changes_earlier_decision"');
+  });
+  it("still rejects replies that break the limits", () => {
+    expect(AiResponse.safeParse({ items: Array(61).fill(item({})) }).success).toBe(false);
+    expect(AiResponse.safeParse({ items: [item({ description: "x".repeat(501) })] }).success).toBe(false);
+    expect(AiResponse.safeParse({ items: [item({ quote: "" })] }).success).toBe(false);
   });
 });
 

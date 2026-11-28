@@ -6,7 +6,7 @@ type Item = Awaited<ReturnType<typeof listSuggestions>>[number];
 
 export function Suggestions({ items, names }: { items: Item[]; names: Map<string, string> }) {
   return (
-    <ol className="mt-5 border-t border-line">
+    <ol className="mt-8 border-t border-line">
       {items.map((item) => {
         const isAction = item.item_type === "action";
         const owner = item.owner_person_id ? names.get(item.owner_person_id) : null;
