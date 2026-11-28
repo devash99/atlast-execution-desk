@@ -3,8 +3,9 @@
 Meeting-to-Execution System, built as an internship assignment prototype.
 This is not an official ATLAST system. Use synthetic data only.
 
-**Status:** project setup. The only page is a Supabase connection check.
-Meeting capture, extraction, review, tracking and the dashboard are not built yet.
+**Status:** the database, access rules and seed people are in place. The only
+page is still the Supabase connection check. Login, meeting capture, extraction,
+review, tracking and the dashboard screens are not built yet.
 
 ## Run locally
 
@@ -21,6 +22,40 @@ dashboard, then open http://localhost:3000.
 
 Never commit `.env.local`. Never use a Supabase secret or service-role key in a
 variable that starts with `NEXT_PUBLIC_`.
+
+## Database
+
+For a new Supabase project:
+
+1. Turn off **Allow new users to sign up** (Authentication > Sign In / Providers).
+   Do this first, so nobody else can register the demo addresses.
+2. In the SQL editor, run the files in `supabase/migrations/` in filename order.
+3. Run `supabase/seed.sql` to add the fictional people.
+4. Under Authentication > Users, create `founder@example.com`,
+   `coordinator@example.com` and `member@example.com`, each with its own strong
+   password and marked as confirmed.
+5. Run `supabase/link_demo_users.sql`. It should list three linked accounts.
+
+Passwords are shared privately and never committed.
+
+### Access rules
+
+- Founder and coordinator can read all records. Members cannot read tables
+  directly; they get only their own tasks through `my_tasks()`.
+- Signed-in users cannot write to any table directly. Changes go through database
+  functions that check who is calling. So far only `save_meeting()` writes.
+- Accounts that are not linked to a person see nothing.
+- Supabase's advisor warns that signed-in users can run `save_meeting()` and
+  `my_tasks()`. This is intended; each limits access by caller.
+- A new table must enable row-level security and revoke the default grants, as in
+  the access migration.
+
+### Access tests
+
+`supabase/tests/access_tests.sql` checks roles and constraints, then rolls
+everything back. Run it after `seed.sql` and before linking demo accounts.
+`tests/local_stub.sql` is only for testing on a plain local PostgreSQL. Never run
+it on Supabase.
 
 ## Checks
 
