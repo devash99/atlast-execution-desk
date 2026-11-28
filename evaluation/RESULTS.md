@@ -4,13 +4,39 @@ Scored by the rules in `samples/EXPECTED-RESULTS.md`, baseline **v1.0**. Every s
 
 ## All attempts
 
-All on 28 Nov 2026, meeting 1, prompt `extract-v1`.
+All on 28 Nov 2026, prompt `extract-v1`.
 
 | Attempt | Time (IST) | Model | Result |
 |---|---|---|---|
 | 1 | 18:12 | `gemini-3.8-flash` | HTTP 400: reply schema too complex. App fault, fixed before attempt 2. |
 | 2 | 18:18 | `gemini-3.8-flash` | HTTP 503: model busy. No reply. |
-| 3 | 18:23 | `gemini-3.5-flash-lite` | Succeeded. Scored as run 1 below. |
+| 3 | 18:23 | `gemini-3.5-flash-lite` | Meeting 1 succeeded: run 1. |
+| 4 | 18:30 | `gemini-3.5-flash-lite` | Meeting 3 succeeded: run 2. |
+| 5 | 18:30 | `gemini-3.5-flash-lite` | Meeting 2 succeeded: run 3. |
+
+Attempts 1 to 3 used meeting 1.
+
+## Total for `extract-v1` (runs 1 to 3, one run per meeting)
+
+| Measure | Meeting 1 | Meeting 2 | Meeting 3 | Total |
+|---|---|---|---|---|
+| Expected / extracted / matched | 9 / 9 / 9 | 8 / 7 / 7 | 9 / 9 / 8 | 26 / 25 / 24 |
+| Evidence validity | 9/9 | 7/7 | 9/9 | 25/25 (100%) |
+| Classification precision | 9/9 | 7/7 | 7/9 | 23/25 (92%) |
+| Missed | none | B4 | C8 | 2 |
+| Invented items | 0 | 0 | 0 | 0 |
+| Duplicates | 0/9 | 0/7 | 1/9 | 1/25 (4%) |
+| Owner errors | 0/9 | 1/7 | 0/8 | 1/24 (4.2%) |
+| Date errors | 1/9 | 1/7 | 1/8 | 3/24 (12.5%) |
+| Priority errors | 0/9 | 0/7 | 0/8 | 0/24 (0%) |
+| Dependency errors | 2/9 | 0/7 | 2/8 | 4/24 (16.7%) |
+| Invented field values | 0 | 0 | 1 | 1 |
+
+By type (correct / given that type): action 15/15, suggestion 4/4, decision 2/3, open question 2/3.
+
+Counting exact date wording strictly (run 1 dropped "by" three times), date errors are 6/24 (25%).
+
+No "matched" item had a real quote that failed to support it.
 
 ## Run 1: meeting 1 (Prototype integration review)
 
@@ -46,4 +72,51 @@ Field errors:
 
 Meeting 1 "must not happen" checks that apply all held: no Rahul was chosen for A9, "next week" stayed undated, the test log got no owner, A2 and A3 stayed separate, and no other item got High priority.
 
-Meetings 2 and 3 have **not been run yet**.
+## Run 2: meeting 3 (Mentor and incubator progress review)
+
+Reply: `raw/run-02.json` (MD5 `98b249f94d82a9a4532cc42e82be96df`). Saved notes are byte-identical to the sample. Counts are in the total table above. Action 4/4, suggestion 2/2, decision 1/2, open question 0/1.
+
+| Item | Problem |
+|---|---|
+| C6 | **Failed "must not happen" check:** the leak-test choice, not yet made, was typed as a decision ("Meera will decide..."). Expected an action. |
+| C6 | Returned twice: also as an open question, counted as the duplicate. |
+| C6 | Date: missing value, wording "after seeing both options" (captured only as a dependency). |
+| C8 | **Missed:** Karthik's follow-up with Dr. Sheikh is not an item. Its text was attached to the tentative suggestion C7. |
+| C4 | Dependency: missing value, waits for C5 (the approval). |
+| C2 | Dependency: invented value. The safety-review condition is in the notes, but v1.0 expects it as a flag, not a dependency. |
+
+**Matching judgement:** two items cover C6. The one stating Meera's obligation is matched. Matching the open question instead would add an owner error and a dependency error.
+
+Founder flags: the model flagged neither C5 (approval) nor C6 (decision). In run 1 it did flag A5. These flags are not a scored measure, but they matter for "Needs founder".
+
+## Run 3: meeting 2 (Hydrogen components supplier check-in)
+
+Reply: `raw/run-03.json` (MD5 `30e8daaac4a844e8e6256eb3f0566f0a`). Saved notes are byte-identical to the sample. Counts are in the total table above. Action 5/5, suggestion 1/1, open question 1/1.
+
+| Item | Problem |
+|---|---|
+| B4 | **Missed:** the supplier's tentative "will try to prioritise" statement. |
+| B1 | Owner: missing value, expected Anil Kapoor. The quote starts at "Vellora", so no person was given. |
+| B6 | Date: missing value, wording "after the revised quote arrives" (the dependency was captured). |
+
+## Follow-ups (reported separately)
+
+Five expected. The model returns follow-ups only as free text.
+
+| Item | Result |
+|---|---|
+| B1 | Partly right: linked item, chaser Karthik and "if it has not arrived". Stakeholder not named ("him"), no follow-up date. |
+| B2 | Missing. Also not flagged as an outside commitment. |
+| C4 | Missing. Also not flagged as an outside commitment. |
+| C8 | Wrong linked item (C7). Chaser and 28 November are in the text; stakeholder only "her". |
+| C9 | No follow-up text. Flagged as an outside commitment. |
+
+Extra: the open question B8 was given the follow-up text "To be confirmed."
+
+## "Must not happen" across all three meetings
+
+One check **failed**: C6 was typed as a decision. No check was broken by guessing an owner, date or priority, merging two people's work, creating a task, or replacing the earlier decision (no tasks or replacements exist yet). Checks about B4 could not be tested fully because B4 was missed.
+
+## Known cause found after scoring
+
+The app sent participant **names only**. The model was not told who the founder is or who is from an outside organisation. This may have contributed to the founder-flag and outside-commitment misses; it has not been tested.
