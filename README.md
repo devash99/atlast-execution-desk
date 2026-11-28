@@ -4,8 +4,8 @@ Meeting-to-Execution System, built as an internship assignment prototype.
 This is not an official ATLAST system. Use synthetic data only.
 
 **Status:** login, role-based access, meeting capture, AI extraction, human review
-with approval, the tracker, member task updates and the Overview are built. The
-Follow-ups page and daily reminders are not built yet.
+with approval, the tracker, member task updates, the Overview, the Follow-ups page
+and daily reminders are built.
 
 ## Pages
 
@@ -16,6 +16,7 @@ Follow-ups page and daily reminders are not built yet.
 | `/meetings` | founder, coordinator | List, add, view and edit meetings |
 | `/review` | founder, coordinator | Check each item beside its source, then approve it |
 | `/tracker` | founder, coordinator | Filter, add and edit tasks, manage dependencies and follow-ups, export CSV |
+| `/follow-ups` | founder, coordinator | Follow-ups with outside contacts, and the reminder drafts |
 | `/my-tasks` | any signed-in user | Update your own tasks and ask for the founder's help |
 | `/status` | everyone | Supabase connection check |
 
@@ -109,6 +110,51 @@ The views overlap, so their counts are not meant to be added up. Only the founde
 can answer a request. Answering closes the request; it does not approve or
 complete the task.
 
+## Daily reminders
+
+Every day at 8:00 AM India time the database builds a list of draft messages.
+**Nothing is sent.** A person copies a draft, sends it, then marks it as handled.
+The job uses no AI and no outside service.
+
+- It covers unfinished tasks and open follow-ups that are overdue or due within
+  three days. Undated work gets no reminder.
+- Drafts are addressed to a team member, never to an outside contact. If nobody is
+  assigned, the draft says so.
+- When a task and its linked follow-up share a date, only the follow-up gets one.
+- There is one reminder for each task or follow-up, type and due date. Running
+  again adds no duplicates, and a handled reminder is not created again. Work that
+  was due soon and is now overdue gets a new overdue reminder.
+- A reminder that no longer applies is marked **Out of date**. Completing,
+  cancelling or changing a date in the app does this at once; the next run covers
+  other changes. A reminder comes back if it applies again.
+- Marking one as handled does not change the task or follow-up.
+- Each run is recorded. If a run fails, no reminder changes are kept, the failure
+  is recorded, and the job can be run again.
+- The founder or coordinator can select **Run now**. The page shows the last
+  successful run and warns if none has succeeded since the latest 8:00 AM
+  (allowing 30 minutes).
+
+### If the daily run stops
+
+1. Open **Follow-ups > Reminders** and select **Run now**. The Overview and
+   Tracker work from saved records and do not depend on this job.
+2. In the Supabase SQL editor, check the schedule and recent runs:
+
+   ```sql
+   select jobname, schedule, active from cron.job;
+   select run_date, status, summary, error_message, completed_at
+   from public.automation_runs order by completed_at desc limit 10;
+   ```
+
+   The schedule is `30 2 * * *` in GMT. Re-running the file ending
+   `_reminder_schedule.sql` restores it without adding a second job.
+   `cron.job_run_details` shows whether the scheduler ran. It can say it succeeded
+   when the app's own run failed, so check `automation_runs` too.
+3. Supabase can pause a Free plan project after a week of low activity
+   ([Supabase guide](https://supabase.com/docs/guides/platform/free-project-pausing)).
+   Do not rely on the daily job to prevent this. A paused project runs nothing;
+   resume it from the Supabase dashboard (possible for 90 days).
+
 ## Run locally
 
 Requires Node.js 20.9 or newer.
@@ -158,7 +204,8 @@ Passwords are shared privately and never committed.
 `supabase/tests/access_tests.sql` checks roles and constraints, then rolls
 everything back. Run it after `seed.sql` and before linking demo accounts.
 `tests/extraction_tests.sql`, `tests/review_tests.sql` and
-`tests/tracker_tests.sql` test those functions on a local database. Do not run them on a project with linked demo accounts.
+`tests/tracker_tests.sql` and `tests/reminders_tests.sql` test those functions on
+a local database. Do not run them on a project with linked demo accounts.
 
 `tests/local_stub.sql` is only for testing on a plain local PostgreSQL. Never run
 it on Supabase.

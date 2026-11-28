@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NoPermission } from "@/components/no-permission";
-import { formatDate } from "@/lib/dates";
+import { formatDate, formatDateTime } from "@/lib/dates";
 import { loadLastReminderRun, loadSources, loadUnreviewed } from "@/lib/overview/queries";
+import { isStale } from "@/lib/reminders/rules";
 import {
   daysBetween, dependencyChain, externalFollowUps, founderQueue, sourceContext, taskViews, unverified, type ChainStep,
 } from "@/lib/overview/rules";
@@ -138,7 +139,7 @@ export default async function OverviewPage() {
           <View title="Overdue" rows={overdueRows} open empty="No unfinished task is past its due date." more={{ href: "/tracker?show=overdue", label: "See these in the Tracker" }} />
           <View title="Blocked" rows={blockedRows} empty="No task is marked Blocked." more={{ href: "/tracker?show=blocked", label: "See these in the Tracker" }} />
           <View title="Due soon" rows={soonRows} empty="Nothing is due today or in the next three days." more={{ href: "/tracker?show=due_soon", label: "See these in the Tracker" }} />
-          <View title="External follow-ups" rows={followRows} empty="No follow-up with an outside contact is open." />
+          <View title="External follow-ups" rows={followRows} empty="No follow-up with an outside contact is open." more={{ href: "/follow-ups", label: "See all follow-ups" }} />
           <View title="Unverified commitments" rows={unverifiedRows} empty="No possible action is waiting for review or clarification." />
         </div>
         {otherUnreviewed > 0 && (
@@ -149,8 +150,9 @@ export default async function OverviewPage() {
         <Link href="/tracker" className="link mt-4 inline-flex min-h-11 items-center">{views.pendingCount} pending {views.pendingCount === 1 ? "action" : "actions"}</Link>
         <p className="mt-4 text-sm text-muted">
           {lastRun
-            ? `Reminders last ran ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(lastRun))}.`
-            : "Daily reminders have not run yet."}
+            ? `Reminders last ran ${formatDateTime(lastRun)} IST.${isStale(lastRun) ? " The list may be out of date." : ""}`
+            : "Daily reminders have not run yet."}{" "}
+          <Link href="/follow-ups?tab=reminders" className="link">Open reminders</Link>
         </p>
       </aside>
     </div>

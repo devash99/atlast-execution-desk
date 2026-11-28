@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { runMessage } from "@/lib/reminders/rules";
 import { createClient } from "@/lib/supabase/server";
 import {
   AttentionInput, CancelInput, DependencyInput, FollowUpInput, FollowUpStatus,
@@ -16,6 +17,11 @@ const NOT_ALLOWED = "Your account isn't allowed to do that.";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 type Reply = PromiseLike<{ data: unknown; error: { code?: string; message: string } | null }>;
+
+function refreshPages() {
+  for (const path of ["/overview", "/tracker", "/follow-ups", "/my-tasks"]) revalidatePath(path);
+  revalidatePath("/meetings", "layout");
+}
 
 /**
  * Checks the role and input, calls one database function, and reports only what really happened.
@@ -39,10 +45,7 @@ async function run<T>(
     console.error("task action failed", error.code);
     return { ok: false, message: error.code === "42501" ? NOT_ALLOWED : NOT_SAVED };
   }
-  revalidatePath("/overview");
-  revalidatePath("/tracker");
-  revalidatePath("/my-tasks");
-  revalidatePath("/meetings", "layout");
+  refreshPages();
   return { ok: true, message: message(parsed.data), id: typeof data === "string" ? data : undefined };
 }
 
@@ -103,4 +106,32 @@ export async function respondAttention(taskId: string, response: unknown) {
   return run("founder", [taskId], ResponseInput, response,
     (db, v) => db.rpc("respond_founder_attention", { p_task_id: taskId, p_response: v }),
     () => "Response saved. The request is cleared.");
+}
+
+const RunSummary = z.union([
+  z.object({ failed: z.literal(true) }),
+  z.object({ created: z.number(), restored: z.number(), retired: z.number() }),
+]);
+
+/** A failed run comes back as a result, not an error, so that the database can keep its record. */
+export async function runRemindersNow(): Promise<TaskResult> {
+  const viewer = await requireViewer();
+  if (!isStaff(viewer.role)) return { ok: false, message: NOT_ALLOWED };
+  const { data, error } = await (await createClient()).rpc("run_reminders_now");
+  const summary = RunSummary.safeParse(data);
+  if (error || !summary.success) {
+    console.error("reminder run not confirmed", error?.code);
+    if (error?.code === "42501") return { ok: false, message: NOT_ALLOWED };
+    return { ok: false, message: "The run couldn't be confirmed. Refresh the page and check the last run time." };
+  }
+  refreshPages();
+  return "failed" in summary.data
+    ? { ok: false, message: "The run failed, so no reminders were changed. The failure is recorded. You can run it again." }
+    : { ok: true, message: runMessage(summary.data) };
+}
+
+export async function setReminderStatus(reminderId: string, status: unknown) {
+  return run("staff", [reminderId], z.enum(["open", "handled"]), status,
+    (db, v) => db.rpc("set_reminder_status", { p_reminder_id: reminderId, p_status: v }),
+    (v) => (v === "handled" ? "Marked as handled. The task is unchanged." : "Moved back to the list to handle."));
 }
