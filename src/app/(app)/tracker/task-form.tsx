@@ -47,6 +47,9 @@ export function TaskForm({ task, people, action: { act, pending }, onCreated }: 
       <div>
         <label className="label" htmlFor="task-due">Due date</label>
         <input id="task-due" type="date" className="field" value={values.due_date} onChange={(e) => set({ due_date: e.target.value })} />
+        {values.due_date && (
+          <button type="button" className="link mt-1 cursor-pointer text-sm" onClick={() => set({ due_date: "" })}>Clear date</button>
+        )}
       </div>
       <div>
         <label className="label" htmlFor="task-priority">Priority</label>
