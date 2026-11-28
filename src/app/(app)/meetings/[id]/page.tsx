@@ -3,8 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NoPermission } from "@/components/no-permission";
 import { formatDate } from "@/lib/dates";
-import { getMeeting, listPeople } from "@/lib/meetings/queries";
+import { isConfigured } from "@/lib/extraction/gemini";
+import { getMeeting, listPeople, listSuggestions } from "@/lib/meetings/queries";
 import { isStaff, requireViewer } from "@/lib/viewer";
+import { ExtractPanel } from "../extract-panel";
+import { Suggestions } from "../suggestions";
+
+// Extraction runs as an action on this page and can take most of a minute.
+export const maxDuration = 60;
 
 export const metadata: Metadata = { title: "Meeting | Execution Desk" };
 
@@ -16,7 +22,8 @@ export default async function MeetingPage({ params, searchParams }: {
   const [{ id }, { saved }] = await Promise.all([params, searchParams]);
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
-  const people = await listPeople();
+  const [people, suggestions] = await Promise.all([listPeople(), listSuggestions(meeting.id)]);
+  const nameById = new Map(people.map((p) => [p.id, p.name]));
   const present = new Set(meeting.meeting_participants.map((p) => p.person_id));
   const names = people.filter((p) => present.has(p.id))
     .map((p) => (p.affiliation ? `${p.name} (${p.affiliation})` : p.name));
@@ -50,6 +57,12 @@ export default async function MeetingPage({ params, searchParams }: {
           {section("Follow-up requirements", meeting.follow_up_requirements)}
         </div>
       </div>
+      <section aria-labelledby="suggestions-heading" className="mt-10">
+        <h2 id="suggestions-heading" className="text-2xl font-bold tracking-tight">Suggestions</h2>
+        <p className="mb-4 mt-1 text-body">Suggestions aren&apos;t tasks. Reviewing and approving them isn&apos;t built yet.</p>
+        <ExtractPanel meetingId={meeting.id} hasSuggestions={suggestions.length > 0} configured={isConfigured()} />
+        {suggestions.length > 0 && <Suggestions items={suggestions} names={nameById} />}
+      </section>
     </div>
   );
 }

@@ -3,8 +3,9 @@
 Meeting-to-Execution System, built as an internship assignment prototype.
 This is not an official ATLAST system. Use synthetic data only.
 
-**Status:** login, role-based access and meeting capture (list, add, view, edit)
-are built. Extraction, review, tracking, follow-ups, reminders and the Overview
+**Status:** login, role-based access, meeting capture and AI extraction of
+suggestions are built. Extraction has not yet been run against the live AI
+service. Review and approval, tracking, follow-ups, reminders and the Overview
 are not built yet. My Tasks is a placeholder.
 
 ## Pages
@@ -21,6 +22,27 @@ server actions check the role, and database access rules enforce it.
 
 Meeting notes are saved as typed. The only change is that line breaks are made
 consistent. They are not trimmed.
+
+## AI extraction
+
+Set `GEMINI_API_KEY` (server only) in `.env.local`. Without it, meeting capture
+still works and the Extract button is switched off. `GEMINI_MODEL` is optional.
+
+Notes and participant names are sent to Google Gemini. On the free tier Google
+may use this content to improve its products, so use synthetic data only.
+
+What the app does with a reply:
+
+- The whole reply is rejected if it does not match the expected format.
+- The database checks each quote against the saved notes.
+- The AI copies deadline wording; fixed app rules work out the date.
+- An owner or deadline whose words are not in the notes is removed and flagged.
+  This does not prove the AI picked the right person, so a person must review.
+- A first name shared by two people is left unmatched.
+- Extraction creates suggestions only, never tasks.
+- A failed run is recorded and leaves the notes and earlier suggestions alone.
+
+Run `npm test` for the checks that do not need the AI service.
 
 ## Run locally
 

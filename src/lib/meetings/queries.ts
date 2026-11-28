@@ -31,3 +31,13 @@ export async function getMeeting(id: string) {
   if (error) throw new Error("The meeting could not be loaded.");
   return data;
 }
+
+export async function listSuggestions(meetingId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("extracted_items")
+    .select("id, item_type, description, source_evidence, evidence_verified, owner_text, owner_person_id, deadline_text, due_date, priority, dependency_text, follow_up_text, flags, review_status")
+    .eq("meeting_id", meetingId).neq("review_status", "superseded")
+    .order("evidence_start", { ascending: true, nullsFirst: false }).order("created_at");
+  if (error) throw new Error("Suggestions could not be loaded.");
+  return data;
+}
