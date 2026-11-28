@@ -1,0 +1,62 @@
+[
+  {
+    "full_name": "Meera Rao",
+    "role": "Founder",
+    "app_role": "admin",
+    "affiliation": "Internal"
+  },
+  {
+    "full_name": "Karthik Menon",
+    "role": "Coordinator",
+    "app_role": "coordinator",
+    "affiliation": "Internal"
+  },
+  {
+    "full_name": "Sana Qureshi",
+    "role": "Fuel cell integration",
+    "app_role": "member",
+    "affiliation": "Internal"
+  },
+  {
+    "full_name": "Rahul Verma",
+    "role": "Battery and ultracapacitor",
+    "app_role": "member",
+    "affiliation": "Internal"
+  },
+  {
+    "full_name": "Rahul Nair",
+    "role": "Mechanical design",
+    "app_role": "member",
+    "affiliation": "Internal"
+  },
+  {
+    "full_name": "Priya Das",
+    "role": "Safety documents and outreach",
+    "app_role": "member",
+    "affiliation": "Internal"
+  },
+  {
+    "full_name": "Anil Kapoor",
+    "role": "Contact at Vellora Hydrogen Fittings",
+    "app_role": null,
+    "affiliation": "supplier"
+  },
+  {
+    "full_name": "Farah Sheikh",
+    "role": "Mentor",
+    "app_role": null,
+    "affiliation": "mentor"
+  },
+  {
+    "full_name": "Joseph Mathew",
+    "role": "Incubator programme contact",
+    "app_role": null,
+    "affiliation": "incubator"
+  },
+  {
+    "full_name": "Nisha Pillai",
+    "role": "Contact at Paper Lantern Collective",
+    "app_role": null,
+    "affiliation": "event partner"
+  }
+]

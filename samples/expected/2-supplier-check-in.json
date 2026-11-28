@@ -1,0 +1,202 @@
+{
+  "key": "2-supplier-check-in",
+  "title": "Hydrogen components supplier check-in",
+  "date": "2026-11-20",
+  "category": "Supplier and procurement",
+  "participants": [
+    "Karthik Menon",
+    "Sana Qureshi",
+    "Priya Das",
+    "Anil Kapoor"
+  ],
+  "points": [
+    "Revised quote for the regulator and fittings",
+    "Datasheets needed for the safety document pack",
+    "Lead time and alternative seal suppliers",
+    "Document checklist and leak-test report"
+  ],
+  "follow_up_requirements": [
+    "Karthik to chase the revised quote if it has not arrived"
+  ],
+  "items": [
+    {
+      "id": "B1",
+      "item_type": "action",
+      "evidence": "Anil said Vellora will send the revised quote for the regulator and fittings by 23 November. Karthik will chase him if it has not arrived.",
+      "description": "Send the revised quote for the regulator and fittings",
+      "owner": "Anil Kapoor",
+      "owner_text": "Anil",
+      "deadline_text": "by 23 November",
+      "due_date": "2026-11-23",
+      "priority": null,
+      "dependency": null,
+      "follow_up": {
+        "linked_item": "B1",
+        "stakeholder": "Anil Kapoor",
+        "chaser": "Karthik Menon",
+        "scheduled_date": "2026-11-23",
+        "date_text": "by 23 November",
+        "trigger": "The revised quote has not arrived after its 23 November due date"
+      },
+      "flags": [
+        "external_commitment"
+      ],
+      "review_step": "Approve as one task with one linked follow-up; confirm Karthik as chaser",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 59,
+      "evidence_end": 197
+    },
+    {
+      "id": "B2",
+      "item_type": "action",
+      "evidence": "Anil also agreed to share the material and pressure-rating datasheets for the fittings. No date was given.",
+      "description": "Share the fitting datasheets",
+      "owner": "Anil Kapoor",
+      "owner_text": "Anil",
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": {
+        "linked_item": "B2",
+        "stakeholder": "Anil Kapoor",
+        "chaser": null,
+        "scheduled_date": null,
+        "date_text": null,
+        "trigger": null
+      },
+      "flags": [
+        "external_commitment",
+        "missing_deadline",
+        "chaser_unresolved"
+      ],
+      "review_step": "Confirm no date. Leave the chaser unassigned unless a person chooses one; record that as a human decision",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 198,
+      "evidence_end": 304
+    },
+    {
+      "id": "B3",
+      "item_type": "action",
+      "evidence": "Priya will complete the safety document pack. She cannot finish it without those datasheets.",
+      "description": "Complete the safety document pack",
+      "owner": "Priya Das",
+      "owner_text": "Priya",
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": "External: fitting datasheets from Vellora",
+      "follow_up": null,
+      "flags": [
+        "missing_deadline"
+      ],
+      "review_step": "Confirm no date and the external dependency; approve",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 305,
+      "evidence_end": 397
+    },
+    {
+      "id": "B4",
+      "item_type": "suggestion",
+      "evidence": "Anil said that if the order is confirmed this month, he will try to prioritise our batch.",
+      "description": "Supplier may try to prioritise the batch if the order is confirmed this month",
+      "owner": null,
+      "owner_text": null,
+      "deadline_text": "this month",
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [
+        "conditional",
+        "tentative"
+      ],
+      "review_step": "Acknowledge; not a commitment",
+      "source_speaker": "Anil Kapoor",
+      "decision_maker": null,
+      "evidence_start": 409,
+      "evidence_end": 498
+    },
+    {
+      "id": "B5",
+      "item_type": "suggestion",
+      "evidence": "Sana said we should explore another supplier for seals.",
+      "description": "Explore another seal supplier",
+      "owner": null,
+      "owner_text": null,
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [],
+      "review_step": "Acknowledge",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 513,
+      "evidence_end": 568
+    },
+    {
+      "id": "B6",
+      "item_type": "action",
+      "evidence": "Karthik will prepare a comparison sheet of the old and revised quotes after the revised quote arrives.",
+      "description": "Prepare a quote comparison sheet",
+      "owner": "Karthik Menon",
+      "owner_text": "Karthik",
+      "deadline_text": "after the revised quote arrives",
+      "due_date": null,
+      "priority": null,
+      "dependency": "B1",
+      "follow_up": null,
+      "flags": [
+        "missing_deadline"
+      ],
+      "review_step": "Confirm no date and link to B1; approve",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 569,
+      "evidence_end": 671
+    },
+    {
+      "id": "B7",
+      "item_type": "action",
+      "evidence": "Priya will draft the checklist of documents a testing lab may ask for, by 27 November.",
+      "description": "Draft the testing-lab document checklist",
+      "owner": "Priya Das",
+      "owner_text": "Priya",
+      "deadline_text": "by 27 November",
+      "due_date": "2026-11-27",
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [],
+      "review_step": "Approve",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 682,
+      "evidence_end": 768
+    },
+    {
+      "id": "B8",
+      "item_type": "open_question",
+      "evidence": "do we need a leak-test report from the supplier, or do we arrange the test ourselves? To be confirmed.",
+      "description": "Supplier leak-test report, or arrange our own test?",
+      "owner": null,
+      "owner_text": null,
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [],
+      "review_step": "Acknowledge",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 775,
+      "evidence_end": 877
+    }
+  ]
+}

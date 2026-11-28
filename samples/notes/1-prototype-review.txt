@@ -1,0 +1,20 @@
+Prototype integration review
+
+1. Fuel cell stack mounting
+Sana walked through the current mounting layout. Access to the hydrogen line fittings is tight once the side panel is on.
+Meera asked whether the ultracapacitor module should sit under the seat or behind the stack. No answer yet, thermal inputs are needed first.
+
+2. Power electronics
+Sana will prepare the fuel cell to battery wiring diagram and Rahul Verma will write the ultracapacitor switching test plan, both by 24 November. Both are high priority.
+
+3. Mounting bracket
+Rahul Nair will finish the revised bracket CAD by Friday.
+Bracket fabrication is blocked until Meera approves the revised bracket design.
+Karthik will place the fabrication order once the design is approved.
+
+4. Demo planning
+Decided: the first pilot-readiness demo will be a static bench demo, with no ride segment.
+
+5. Other
+Someone should tidy up the shared test log.
+Rahul to look at the sensor mounting next week.

@@ -1,0 +1,238 @@
+{
+  "key": "3-mentor-incubator-review",
+  "title": "Mentor and incubator progress review",
+  "date": "2026-11-25",
+  "category": "Mentor and incubator",
+  "participants": [
+    "Meera Rao",
+    "Karthik Menon",
+    "Priya Das",
+    "Farah Sheikh",
+    "Joseph Mathew"
+  ],
+  "points": [
+    "Order of material in progress presentations",
+    "Change to the pilot-readiness demo format",
+    "Incubator progress update and evidence",
+    "External leak-test decision",
+    "Testing-lab introduction and awareness session venue"
+  ],
+  "follow_up_requirements": [
+    "Follow up with Dr. Sheikh about the testing-lab introduction",
+    "Send Joseph the progress update with photos",
+    "Confirm venue requirements with Nisha"
+  ],
+  "items": [
+    {
+      "id": "C1",
+      "item_type": "suggestion",
+      "evidence": "Dr. Sheikh suggested showing the safety approach before showing any performance material.",
+      "description": "Show the safety approach before performance material",
+      "owner": null,
+      "owner_text": null,
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [],
+      "review_step": "Acknowledge",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 133,
+      "evidence_end": 222
+    },
+    {
+      "id": "C2",
+      "item_type": "decision",
+      "evidence": "the pilot-readiness demo will now include a short controlled ride segment along with the bench demo, but only if an internal safety review is signed off first.",
+      "description": "Pilot-readiness demo keeps the bench demo and adds a controlled ride segment only if an internal safety review is signed off first",
+      "owner": null,
+      "owner_text": null,
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [
+        "changes_earlier_decision",
+        "conditional"
+      ],
+      "review_step": "Reviewer links it as superseding A7. A7 keeps its original text and history and is marked superseded. Then review any work linked to A7",
+      "source_speaker": null,
+      "decision_maker": "Meera Rao",
+      "evidence_start": 278,
+      "evidence_end": 437
+    },
+    {
+      "id": "C3",
+      "item_type": "action",
+      "evidence": "Meera will confirm who will lead that safety review by 30 November.",
+      "description": "Confirm who leads the safety review",
+      "owner": "Meera Rao",
+      "owner_text": "Meera",
+      "deadline_text": "by 30 November",
+      "due_date": "2026-11-30",
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [],
+      "review_step": "Approve",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 438,
+      "evidence_end": 505
+    },
+    {
+      "id": "C4",
+      "item_type": "action",
+      "evidence": "Priya will send him the update with the photos by 1 December.",
+      "description": "Send Joseph the progress update with bench photos",
+      "owner": "Priya Das",
+      "owner_text": "Priya",
+      "deadline_text": "by 1 December",
+      "due_date": "2026-12-01",
+      "priority": null,
+      "dependency": "C5",
+      "follow_up": {
+        "linked_item": "C4",
+        "stakeholder": "Joseph Mathew",
+        "chaser": "Priya Das",
+        "scheduled_date": "2026-12-01",
+        "date_text": "by 1 December",
+        "trigger": null
+      },
+      "flags": [
+        "external_follow_up"
+      ],
+      "review_step": "Link to C5; approve as one task with one linked follow-up",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 606,
+      "evidence_end": 667
+    },
+    {
+      "id": "C5",
+      "item_type": "action",
+      "evidence": "Meera needs to approve the progress update before Priya sends it.",
+      "description": "Approve the progress update",
+      "owner": "Meera Rao",
+      "owner_text": "Meera",
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [
+        "missing_deadline",
+        "founder_approval_suggested"
+      ],
+      "review_step": "Confirm founder attention (approval) and no date",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 668,
+      "evidence_end": 733
+    },
+    {
+      "id": "C6",
+      "item_type": "action",
+      "evidence": "Karthik asked for a decision on whether to pay for an external leak test. Meera said she will decide after seeing both options.",
+      "description": "Decide whether to pay for an external leak test",
+      "owner": "Meera Rao",
+      "owner_text": "Meera",
+      "deadline_text": "after seeing both options",
+      "due_date": null,
+      "priority": null,
+      "dependency": "Both options being presented (the notes do not say who presents them)",
+      "follow_up": null,
+      "flags": [
+        "missing_deadline",
+        "founder_decision_suggested"
+      ],
+      "review_step": "Confirm founder attention (decision); must not be recorded as a made decision",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 742,
+      "evidence_end": 869
+    },
+    {
+      "id": "C7",
+      "item_type": "suggestion",
+      "evidence": "Dr. Sheikh said she might be able to introduce us to someone at a testing lab.",
+      "description": "Possible testing-lab introduction",
+      "owner": null,
+      "owner_text": null,
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": null,
+      "flags": [
+        "tentative"
+      ],
+      "review_step": "Acknowledge; not a commitment",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 878,
+      "evidence_end": 956
+    },
+    {
+      "id": "C8",
+      "item_type": "action",
+      "evidence": "Karthik will follow up with her on 28 November.",
+      "description": "Follow up with Dr. Sheikh about the testing-lab introduction",
+      "owner": "Karthik Menon",
+      "owner_text": "Karthik",
+      "deadline_text": null,
+      "due_date": null,
+      "priority": null,
+      "dependency": null,
+      "follow_up": {
+        "linked_item": "C8",
+        "stakeholder": "Farah Sheikh",
+        "chaser": "Karthik Menon",
+        "scheduled_date": "2026-11-28",
+        "date_text": "on 28 November",
+        "trigger": null
+      },
+      "flags": [
+        "external_follow_up",
+        "scheduled_follow_up"
+      ],
+      "review_step": "Approve as one task with one linked follow-up; 28 November is the follow-up date, not a task deadline",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 957,
+      "evidence_end": 1004
+    },
+    {
+      "id": "C9",
+      "item_type": "action",
+      "evidence": "Priya will confirm the venue requirements for the awareness session with Nisha from Paper Lantern Collective by Monday.",
+      "description": "Confirm awareness-session venue requirements with Nisha",
+      "owner": "Priya Das",
+      "owner_text": "Priya",
+      "deadline_text": "by Monday",
+      "due_date": "2026-11-30",
+      "priority": null,
+      "dependency": null,
+      "follow_up": {
+        "linked_item": "C9",
+        "stakeholder": "Nisha Pillai",
+        "chaser": "Priya Das",
+        "scheduled_date": "2026-11-30",
+        "date_text": "by Monday",
+        "trigger": null
+      },
+      "flags": [
+        "date_derived",
+        "external_follow_up"
+      ],
+      "review_step": "Confirm the derived date; approve as one task with one linked follow-up",
+      "source_speaker": null,
+      "decision_maker": null,
+      "evidence_start": 1015,
+      "evidence_end": 1134
+    }
+  ]
+}
