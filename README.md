@@ -3,9 +3,24 @@
 Meeting-to-Execution System, built as an internship assignment prototype.
 This is not an official ATLAST system. Use synthetic data only.
 
-**Status:** the database, access rules and seed people are in place. The only
-page is still the Supabase connection check. Login, meeting capture, extraction,
-review, tracking and the dashboard screens are not built yet.
+**Status:** login, role-based access and meeting capture (list, add, view, edit)
+are built. Extraction, review, tracking, follow-ups, reminders and the Overview
+are not built yet. My Tasks is a placeholder.
+
+## Pages
+
+| Page | Who | What it does |
+|---|---|---|
+| `/login` | everyone | Sign in. There is no sign-up. |
+| `/meetings` | founder, coordinator | List, add, view and edit meetings |
+| `/my-tasks` | any signed-in user | Placeholder |
+| `/status` | everyone | Supabase connection check |
+
+The app uses only the publishable key and acts as the signed-in user. Pages and
+server actions check the role, and database access rules enforce it.
+
+Meeting notes are saved as typed. The only change is that line breaks are made
+consistent. They are not trimmed.
 
 ## Run locally
 
