@@ -16,6 +16,16 @@ const reviewedLabel = (item: ReviewItem) =>
   item.review_status === "approved" && (item.item_type === "suggestion" || item.item_type === "open_question")
     ? "Acknowledged" : STATUS_LABEL[item.review_status];
 
+/** Split and superseded items are replaced by others, so progress doesn't count them. */
+const counts = (item: ReviewItem) => item.review_status !== "split" && item.review_status !== "superseded";
+const kind = (item: ReviewItem) => [
+  TYPE_LABEL[item.item_type],
+  item.origin === "manual" && "added by hand",
+  item.origin === "split" && "split from another item",
+  item.review_status === "needs_clarification" && "needs clarification",
+  !item.evidence_verified && "source not found",
+].filter(Boolean).join(", ");
+
 export function Workspace({ meetingId, notes, items, people, tasks, decisions }: {
   meetingId: string; notes: string; items: ReviewItem[]; people: Person[];
   tasks: WaitableTask[]; decisions: ActiveDecision[];
@@ -32,6 +42,7 @@ export function Workspace({ meetingId, notes, items, people, tasks, decisions }:
   const notesRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
 
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const range = selected?.evidence_verified ? findQuote(notes, selected.source_evidence, selected.evidence_start) : null;
@@ -63,6 +74,13 @@ export function Workspace({ meetingId, notes, items, people, tasks, decisions }:
     return () => document.removeEventListener("selectionchange", read);
   }, [notes]);
 
+  /** Shows an item in the card, bringing the card into view if it was chosen from further down. */
+  const show = (id: string) => {
+    setSelectedId(id);
+    setResult(null);
+    requestAnimationFrame(() => cardRef.current?.scrollIntoView({ block: "nearest" }));
+  };
+
   /** Runs one server action. The next waiting item opens only after a confirmed save. */
   const act = (itemId: string | null, work: () => Promise<Result>, after: "next" | "stay" = "next") => {
     setResult(null);
@@ -83,11 +101,11 @@ export function Workspace({ meetingId, notes, items, people, tasks, decisions }:
   };
 
   return (
-    <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <section aria-labelledby="notes-heading" className="rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-4">
+    <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <section aria-labelledby="notes-heading" className="min-w-0 rounded-[10px] border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-4">
         <h2 id="notes-heading" className="text-lg font-bold">Meeting notes</h2>
         <div ref={notesRef} tabIndex={0} aria-label="Meeting notes text"
-          className="mt-3 max-h-[40vh] overflow-y-auto whitespace-pre-wrap break-words text-[16px] leading-7 lg:max-h-[62vh]">
+          className="mt-3 max-h-[40vh] overflow-y-auto whitespace-pre-wrap break-words text-[16px] leading-7 lg:max-h-[calc(100vh-13rem)]">
           {range ? <>{notes.slice(0, range.start)}<mark ref={markRef} className="rounded-sm bg-mark text-ink">{notes.slice(range.start, range.end)}</mark>{notes.slice(range.end)}</> : notes}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
@@ -106,38 +124,57 @@ export function Workspace({ meetingId, notes, items, people, tasks, decisions }:
         )}
       </section>
 
-      <section aria-labelledby="items-heading">
+      <section aria-labelledby="items-heading" className="min-w-0">
         <h2 id="items-heading" className="text-lg font-bold">
           {open.length === 0 ? "Nothing waiting for review" : `${open.length} waiting for review`}
         </h2>
+        <div className="mt-2 flex items-center gap-3">
+          <progress className="progress" max={items.filter(counts).length || 1} value={reviewed.filter(counts).length} aria-label="Review progress" />
+          <p className="shrink-0 text-sm text-muted">{reviewed.filter(counts).length} of {items.filter(counts).length} done</p>
+        </div>
         <div ref={statusRef} role="status" aria-live="polite" className="scroll-my-4">
           {result && <p className={`mt-3 ${result.ok ? "notice-ok" : "notice-error"}`}>{result.message}</p>}
         </div>
+
+        {selected && isOpen(selected) && (
+          <article ref={cardRef} key={selected.id} aria-label="Item being reviewed" className="mt-4 scroll-my-4 rounded-[10px] border-2 border-ink bg-surface">
+            <header className="px-5 pt-5 sm:px-6">
+              <p className="text-sm text-muted">{kind(selected)}</p>
+              <h3 className="mt-1 break-words text-xl font-bold leading-snug">{drafts[selected.id]?.description.trim() || selected.description}</h3>
+            </header>
+            <ItemForm item={selected} people={people} tasks={tasks} decisions={decisions} pending={pending} selection={selection}
+              draft={drafts[selected.id] ?? newDraft(selected, people)}
+              onChange={(draft) => setDrafts((all) => ({ ...all, [selected.id]: draft }))}
+              waitingActions={open.filter((i) => i.id !== selected.id && i.item_type === "action")} onOpen={show}
+              meetingId={meetingId} act={(work, after) => act(selected.id, work, after)} />
+          </article>
+        )}
+        {selected && !isOpen(selected) && (
+          <article ref={cardRef} aria-label="Reviewed item" className="mt-4 rounded-[10px] border border-line bg-surface p-5">
+            <p className="text-sm text-muted">{TYPE_LABEL[selected.item_type]}, {reviewedLabel(selected).toLowerCase()}</p>
+            <h3 className="mt-1 break-words text-lg font-bold">{selected.description}</h3>
+            <p className="mt-2 text-[15px] text-body">Its source is highlighted in the notes.</p>
+          </article>
+        )}
+
         {open.length > 0 && (
-          <ol className="mt-3 border-t border-line">
-            {open.map((item) => {
-              const expanded = item.id === selectedId;
-              return (
-                <li key={item.id} className="border-b border-line">
-                  <button type="button" aria-expanded={expanded} className="w-full cursor-pointer py-3 text-left"
-                    onClick={() => { setSelectedId(expanded ? null : item.id); setResult(null); }}>
-                    <span className="block text-sm text-muted">
-                      {TYPE_LABEL[item.item_type]}{item.origin === "manual" && ", added by hand"}{item.origin === "split" && ", split from another item"}
-                      {item.review_status === "needs_clarification" && ", needs clarification"}
-                      {!item.evidence_verified && ", source not found"}
-                    </span>
-                    <span className="mt-0.5 block text-[16px] font-bold">{item.description}</span>
-                  </button>
-                  {expanded && (
-                    <ItemForm item={item} people={people} tasks={tasks} decisions={decisions} pending={pending} selection={selection}
-                      draft={drafts[item.id] ?? newDraft(item, people)}
-                      onChange={(draft) => setDrafts((all) => ({ ...all, [item.id]: draft }))}
-                      meetingId={meetingId} act={(work, after) => act(item.id, work, after)} />
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+          <nav aria-labelledby="queue-heading" className="mt-8">
+            <h3 id="queue-heading" className="text-[15px] font-bold">Waiting, in the order of the notes</h3>
+            <ol className="mt-2 border-t border-line">
+              {open.map((item) => {
+                const current = item.id === selectedId;
+                return (
+                  <li key={item.id} className="border-b border-line">
+                    <button type="button" aria-current={current ? "true" : undefined} onClick={() => show(item.id)}
+                      className={`flex min-h-12 w-full cursor-pointer items-baseline justify-between gap-4 px-3 py-3 text-left ${current ? "bg-side" : "hover:bg-side"}`}>
+                      <span className={`min-w-0 break-words text-[15px] ${current ? "font-bold" : "font-medium"}`}>{item.description}</span>
+                      <span className="shrink-0 text-sm text-muted">{item.review_status === "needs_clarification" ? "To clarify" : TYPE_LABEL[item.item_type]}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
         )}
 
         {reviewed.length > 0 && (
@@ -146,7 +183,7 @@ export function Workspace({ meetingId, notes, items, people, tasks, decisions }:
             <ul className="border-t border-line">
               {reviewed.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-3">
-                  <button type="button" className="min-w-0 flex-1 cursor-pointer text-left" onClick={() => setSelectedId(item.id)}>
+                  <button type="button" className="min-w-0 flex-1 cursor-pointer text-left" onClick={() => show(item.id)}>
                     <span className="block text-sm text-muted">
                       {TYPE_LABEL[item.item_type]}, {reviewedLabel(item).toLowerCase()}
                       {item.review_status === "rejected" && item.review_note ? `: ${item.review_note}` : ""}
