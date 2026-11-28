@@ -10,3 +10,4 @@ Changes made directly in the database, outside the app. All data is synthetic.
 - **Checked first:** no task or decision had been created from the item.
 - **Not changed:** the source quote, the stored AI original, the owner (still unchosen) and the date (still empty).
 - **Approved by:** Dev, on 28 November.
+- **Afterwards (in the app):** at 20:22 IST the item was returned to review and approved, creating the task "Look at the sensor mounting" with no owner and no due date, both confirmed by the reviewer. On approval the app replaced the review note "Which Rahul?" with the confirmation list, so the question is no longer stored on the record.
