@@ -87,6 +87,30 @@ describe("source checks", () => {
     expect([r.owner_text, r.owner_person_id]).toEqual([null, null]);
     expect(r.flags).toEqual(expect.arrayContaining(["owner_not_in_notes", "missing_owner"]));
   });
+  describe("a full name where the notes give only the first name", () => {
+    const text = "Sana will draw it.\n\nPriya was away.\n\nRahul to look at it next week.\n\nSomeone should file it.";
+    const run = (owner_text: string, quote: string) =>
+      checkItem(item({ owner_text, quote, deadline_text: null }), text, "2026-11-17", people);
+    const idOf = (name: string) => people.find((p) => p.full_name === name)!.id;
+    it("keeps the wording from the quote and matches the person", () => {
+      const r = run("Sana Qureshi", "Sana will draw it.");
+      expect([r.owner_text, r.owner_person_id]).toEqual(["Sana", idOf("Sana Qureshi")]);
+      expect(r.flags).not.toContain("missing_owner");
+    });
+    it("does not accept a choice between two people sharing that first name", () => {
+      const r = run("Rahul Verma", "Rahul to look at it next week.");
+      expect([r.owner_text, r.owner_person_id]).toEqual(["Rahul", null]);
+      expect(r.flags).toContain("ambiguous_owner");
+    });
+    it("removes the owner when the first name is elsewhere in the notes, not in the quote", () => {
+      const r = run("Priya Das", "Someone should file it.");
+      expect(r.owner_text).toBeNull();
+      expect(r.flags).toContain("owner_not_in_notes");
+    });
+    it("removes the owner when the quote is not in the notes", () => {
+      expect(run("Sana Qureshi", "Sana will file it.").owner_text).toBeNull();
+    });
+  });
   it("does not choose between two people with the same first name", () => {
     const r = check({ owner_text: "Rahul" });
     expect(r.owner_person_id).toBeNull();

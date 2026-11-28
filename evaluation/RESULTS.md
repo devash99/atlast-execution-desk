@@ -4,7 +4,7 @@ Scored by the rules in `samples/EXPECTED-RESULTS.md`, baseline **v1.0**. Every s
 
 ## All attempts
 
-All on 28 Nov 2026, prompt `extract-v1`.
+All on 28 Nov 2026. Attempts 1 to 5 used prompt `extract-v1`; 6 to 8 used `extract-v2`.
 
 | Attempt | Time (IST) | Model | Result |
 |---|---|---|---|
@@ -13,6 +13,9 @@ All on 28 Nov 2026, prompt `extract-v1`.
 | 3 | 18:23 | `gemini-3.5-flash-lite` | Meeting 1 succeeded: run 1. |
 | 4 | 18:30 | `gemini-3.5-flash-lite` | Meeting 3 succeeded: run 2. |
 | 5 | 18:30 | `gemini-3.5-flash-lite` | Meeting 2 succeeded: run 3. |
+| 6 | 18:39 | `gemini-3.5-flash-lite` | Meeting 1 succeeded: run 4. |
+| 7 | 18:39 | `gemini-3.5-flash-lite` | Meeting 2 succeeded: run 5. |
+| 8 | 18:40 | `gemini-3.5-flash-lite` | Meeting 3 succeeded: run 6. |
 
 Attempts 1 to 3 used meeting 1.
 
@@ -121,7 +124,7 @@ One check **failed**: C6 was typed as a decision. No check was broken by guessin
 
 The app sent participant **names only**. The model was not told who the founder is or who is from an outside organisation. This may have contributed to the founder-flag and outside-commitment misses; it has not been tested.
 
-## `extract-v2` (written after runs 1 to 3, not yet run live)
+## `extract-v2` (written after runs 1 to 3)
 
 Changes made because of the misses above:
 
@@ -132,3 +135,72 @@ Changes made because of the misses above:
 - Clearer rules for event deadlines, dependencies from nearby lines, outside follow-ups, and who gave an outside promise. Decisions and suggestions get no dependency text.
 
 These rules were written **after seeing the v1 misses on these samples**. A test checks that the instructions copy no four-word run, person name or organisation name from the sample notes, but the rules are still shaped by them. Any v2 gain is not evidence of accuracy on new notes. The expected results are unchanged (v1.0).
+
+## `extract-v2` results (runs 4 to 6, one run per meeting)
+
+Run 4 is meeting 1, run 5 is meeting 2, run 6 is meeting 3. Replies: `raw/run-04.json` to `raw/run-06.json`, each matching the database copy (MD5 `2f10dc74f8f38545663d05181b53ed20`, `dfdd6fcd40ddba5cd70ad93062827932`, `9ed204d40f6f15c88e8f57b9c63abd31`). One run per meeting, so run-to-run variation is not measured: a difference from v1 may not be caused by the new instructions.
+
+| Measure | v1 total | v2 meeting 1 | v2 meeting 2 | v2 meeting 3 | v2 total |
+|---|---|---|---|---|---|
+| Expected / extracted / matched | 26 / 25 / 24 | 9 / 9 / 9 | 8 / 8 / 7 | 9 / 9 / 9 | 26 / 26 / 25 |
+| Evidence validity | 25/25 | 9/9 | 8/8 | 9/9 | 26/26 (100%) |
+| Classification precision | 23/25 (92%) | 8/9 | 7/8 | 9/9 | 24/26 (92%) |
+| Missed | B4, C8 | none | B4 | none | 1 |
+| Invented items | 0 | 0 | 0 | 0 | 0 (see judgement) |
+| Duplicates | 1/25 | 0/9 | 1/8 | 0/9 | 1/26 (3.8%) |
+| Owner errors, model reply | 1/24 | 0/9 | 0/7 | 0/9 | 0/25 |
+| **Owner errors, saved by the app** | 1/24 | 3/9 | 5/7 | 0/9 | **8/25 (32%)** |
+| Date errors (strict wording) | 6/24 | 1/9 | 0/7 | 2/9 | 3/25 (12%) |
+| Priority errors | 0/24 | 0/9 | 0/7 | 0/9 | 0/25 |
+| Dependency errors | 4/24 | 1/9 | 0/7 | 2/9 | 3/25 (12%) |
+| Invented field values | 1 | 0 | 0 | 1 | 1 |
+
+By type (correct / given that type): action 17/18, decision 2/2, suggestion 3/3, open question 2/3. Matched items whose real quote does not fully support them: 1 (C6).
+
+v1 date errors were 3/24 when a dropped "by" was not counted. v2 dropped no "by", so v2 is 3/25 either way.
+
+### App fault found by these runs
+
+v2 sends a participant list with full names. The model often returned a full name ("Sana Qureshi") where the notes say only "Sana". The app removed any owner not written in the notes, so it **deleted 8 correct owners on matched items** (and 1 on the duplicate). The v1 runs did not show this.
+
+Fixed in the app after the runs: a listed person's full name is accepted only if their first name is in the supporting quote, and the saved wording is that first name. A shared first name stays unmatched. Replaying the saved v2 replies through the fixed check (no new AI calls) keeps all 9 owners and leaves A9 ambiguous, giving **0/25 saved owner errors**. Replaying the v1 replies gives the same owners as before. This is a replay, not a new run. The database rows from runs 4 to 6 still show the removed owners.
+
+### Item problems
+
+| Item | Problem | Compared with v1 |
+|---|---|---|
+| A5 | Dependency missing: waits for A4. | same |
+| A6 | Date wording missing (captured only as a dependency). | same |
+| A8 | Typed as an open question; expected a suggestion. | **worse** |
+| B1 | A second action, "Karthik will chase Anil", was returned. **Failed "must not happen" check.** | **worse** |
+| B4 | Missed. | same |
+| C4 | Dependency missing: waits for C5. | same |
+| C6 | Date wording and dependency both missing. | date same, dependency **worse** |
+| C6 | The quote and description do not say what is being decided (the leak test). | **worse** |
+| C8 | The scheduled follow-up date became the task deadline (invented value). **Failed "must not happen" check.** | new (v1 missed the item) |
+
+In run 6, most descriptions repeat the quote instead of stating the task plainly; C4 ("send him the update") and C8 ("follow up with her") are unclear on their own. Not a scored measure.
+
+**Matching judgement:** the extra chase action is counted as a duplicate of B1 because v1.0 treats the chase as part of B1. Read strictly as matching no expected item, it would be 1 invented item and 0 duplicates.
+
+### Improvements over v1
+
+A1's dependency is now captured. B1 has the right owner in the reply. B6 has its date wording. C2 no longer has an invented dependency. C6 is typed as an action and returned once. C8 is no longer missed. The model suggested founder attention on A5, C5 and C6 (v1: A5 only).
+
+### Follow-ups
+
+| Item | v1 | v2 |
+|---|---|---|
+| B1 | partly | Partly: stakeholder, chaser and trigger right; follow-up date missing. |
+| B2 | missing | Right: stakeholder given, no chaser or date invented. |
+| C4 | missing | Partly: stakeholder only. |
+| C8 | wrong item | Partly: right item and stakeholder; date put in the deadline. |
+| C9 | no text | Partly: stakeholder only. |
+
+### "Must not happen"
+
+**Two checks failed** (v1: one): a second independent action for a linked follow-up (B1), and a follow-up date turned into a task deadline (C8). The v1 failure (C6 typed as a decision) did not recur. No owner, date or priority was made up from nothing.
+
+### Reading of the comparison
+
+v2 matched one more item, made fewer dependency errors, kept "by" in date wording (without counting that, date errors are unchanged at 3) and gave better follow-up text. Type precision did not change, and it failed one more "must not happen" check. It is **not clearly better on every measure**. These remaining errors are the kind human review has to catch, and no suggestion becomes a task without approval.

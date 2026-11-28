@@ -1,0 +1,96 @@
+{
+  "items": [
+    {
+      "item_type": "action",
+      "description": "Vellora will send the revised quote for the regulator and fittings.",
+      "quote": "Anil said Vellora will send the revised quote for the regulator and fittings by 23 November.",
+      "owner_text": "Anil Kapoor",
+      "deadline_text": "by 23 November",
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": "Anil will send the revised quote, and Karthik Menon will chase him if it has not arrived.",
+      "flags": [
+        "external_commitment"
+      ]
+    },
+    {
+      "item_type": "action",
+      "description": "Karthik will chase Anil if the revised quote has not arrived.",
+      "quote": "Karthik will chase him if it has not arrived.",
+      "owner_text": "Karthik Menon",
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": "Karthik will chase Anil Kapoor if the quote has not arrived.",
+      "flags": []
+    },
+    {
+      "item_type": "action",
+      "description": "Anil will share the material and pressure-rating datasheets for the fittings.",
+      "quote": "Anil also agreed to share the material and pressure-rating datasheets for the fittings.",
+      "owner_text": "Anil Kapoor",
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": "Anil will share the datasheets with our team.",
+      "flags": [
+        "external_commitment"
+      ]
+    },
+    {
+      "item_type": "action",
+      "description": "Priya will complete the safety document pack.",
+      "quote": "Priya will complete the safety document pack.",
+      "owner_text": "Priya Das",
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": "material and pressure-rating datasheets for the fittings",
+      "follow_up_text": null,
+      "flags": []
+    },
+    {
+      "item_type": "suggestion",
+      "description": "Explore another supplier for seals.",
+      "quote": "Sana said we should explore another supplier for seals.",
+      "owner_text": null,
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": []
+    },
+    {
+      "item_type": "action",
+      "description": "Karthik will prepare a comparison sheet of the old and revised quotes after the revised quote arrives.",
+      "quote": "Karthik will prepare a comparison sheet of the old and revised quotes after the revised quote arrives.",
+      "owner_text": "Karthik Menon",
+      "deadline_text": "after the revised quote arrives",
+      "priority": null,
+      "dependency_text": "revised quote arrives",
+      "follow_up_text": null,
+      "flags": []
+    },
+    {
+      "item_type": "action",
+      "description": "Priya will draft the checklist of documents a testing lab may ask for.",
+      "quote": "Priya will draft the checklist of documents a testing lab may ask for, by 27 November.",
+      "owner_text": "Priya Das",
+      "deadline_text": "by 27 November",
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": []
+    },
+    {
+      "item_type": "open_question",
+      "description": "Do we need a leak-test report from the supplier, or do we arrange the test ourselves?",
+      "quote": "Open: do we need a leak-test report from the supplier, or do we arrange the test ourselves?",
+      "owner_text": null,
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": []
+    }
+  ]
+}

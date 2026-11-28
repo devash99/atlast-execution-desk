@@ -1,0 +1,119 @@
+{
+  "items": [
+    {
+      "item_type": "suggestion",
+      "description": "Dr. Sheikh suggested showing the safety approach before showing any performance material.",
+      "quote": "Dr. Sheikh suggested showing the safety approach before showing any performance material.",
+      "owner_text": null,
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": []
+    },
+    {
+      "item_type": "decision",
+      "description": "Meera decided to change the earlier plan: the pilot-readiness demo will now include a short controlled ride segment along with the bench demo, but only if an internal safety review is signed off first.",
+      "quote": "Meera decided to change the earlier plan: the pilot-readiness demo will now include a short controlled ride segment along with the bench demo, but only if an internal safety review is signed off first.",
+      "owner_text": "Meera",
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": [
+        "conditional",
+        "changes_earlier_decision"
+      ]
+    },
+    {
+      "item_type": "action",
+      "description": "Meera will confirm who will lead that safety review by 30 November.",
+      "quote": "Meera will confirm who will lead that safety review by 30 November.",
+      "owner_text": "Meera",
+      "deadline_text": "by 30 November",
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": []
+    },
+    {
+      "item_type": "action",
+      "description": "Priya will send him the update with the photos by 1 December.",
+      "quote": "Priya will send him the update with the photos by 1 December.",
+      "owner_text": "Priya",
+      "deadline_text": "by 1 December",
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": "Joseph",
+      "flags": [
+        "external_commitment"
+      ]
+    },
+    {
+      "item_type": "action",
+      "description": "Meera needs to approve the progress update before Priya sends it.",
+      "quote": "Meera needs to approve the progress update before Priya sends it.",
+      "owner_text": "Meera",
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": [
+        "founder_approval_suggested"
+      ]
+    },
+    {
+      "item_type": "action",
+      "description": "Meera said she will decide after seeing both options.",
+      "quote": "Meera said she will decide after seeing both options.",
+      "owner_text": "Meera",
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": [
+        "founder_decision_suggested",
+        "conditional"
+      ]
+    },
+    {
+      "item_type": "suggestion",
+      "description": "Dr. Sheikh said she might be able to introduce us to someone at a testing lab.",
+      "quote": "Dr. Sheikh said she might be able to introduce us to someone at a testing lab.",
+      "owner_text": null,
+      "deadline_text": null,
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": null,
+      "flags": [
+        "tentative"
+      ]
+    },
+    {
+      "item_type": "action",
+      "description": "Karthik will follow up with her on 28 November.",
+      "quote": "Karthik will follow up with her on 28 November.",
+      "owner_text": "Karthik",
+      "deadline_text": "on 28 November",
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": "Dr. Sheikh",
+      "flags": [
+        "external_commitment"
+      ]
+    },
+    {
+      "item_type": "action",
+      "description": "Priya will confirm the venue requirements for the awareness session with Nisha from Paper Lantern Collective by Monday.",
+      "quote": "Priya will confirm the venue requirements for the awareness session with Nisha from Paper Lantern Collective by Monday.",
+      "owner_text": "Priya",
+      "deadline_text": "by Monday",
+      "priority": null,
+      "dependency_text": null,
+      "follow_up_text": "Nisha",
+      "flags": [
+        "external_commitment"
+      ]
+    }
+  ]
+}

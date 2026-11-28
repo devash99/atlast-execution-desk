@@ -19,8 +19,8 @@ export type CheckedItem = {
 };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const containsWords = (text: string, phrase: string) =>
-  new RegExp(`(?<![\\p{L}\\p{N}])${escape(phrase)}(?![\\p{L}\\p{N}])`, "iu").test(text);
+const wordsPattern = (phrase: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(phrase)}(?![\\p{L}\\p{N}])`, "iu");
+const containsWords = (text: string, phrase: string) => wordsPattern(phrase).test(text);
 const clean = (s: string | null) => s?.trim() || null;
 
 /** A name is matched only when exactly one person fits. */
@@ -29,6 +29,16 @@ export function matchPerson(name: string, people: Person[]): { id: string | null
   const full = people.filter((p) => p.full_name.toLowerCase() === wanted);
   const found = full.length ? full : people.filter((p) => p.full_name.toLowerCase().split(" ")[0] === wanted);
   return { id: found.length === 1 ? found[0].id : null, ambiguous: found.length > 1 };
+}
+
+/**
+ * The AI sometimes writes a listed person's full name where the notes give only the first name.
+ * Returns the first name as the quote writes it, or null if the quote does not have it.
+ * Matching then runs on that wording, so a shared first name stays ambiguous.
+ */
+function firstNameInQuote(name: string, quote: string, people: Person[]): string | null {
+  const person = people.find((p) => p.full_name.toLowerCase() === name.toLowerCase());
+  return person ? quote.match(wordsPattern(person.full_name.split(" ")[0]))?.[0] ?? null : null;
 }
 
 /**
@@ -46,8 +56,8 @@ export function checkItem(item: AiItem, notes: string, meetingDate: string, peop
   const canHaveOwner = item.item_type === "action" || item.item_type === "decision";
   let ownerText = canHaveOwner ? clean(item.owner_text) : null;
   if (ownerText && !containsWords(notes, ownerText)) {
-    ownerText = null;
-    flags.add("owner_not_in_notes");
+    ownerText = found ? firstNameInQuote(ownerText, item.quote, people) : null;
+    if (!ownerText) flags.add("owner_not_in_notes");
   }
   const owner = ownerText ? matchPerson(ownerText, people) : { id: null, ambiguous: false };
   if (owner.ambiguous) flags.add("ambiguous_owner");
