@@ -155,6 +155,58 @@ The job uses no AI and no outside service.
    Do not rely on the daily job to prevent this. A paused project runs nothing;
    resume it from the Supabase dashboard (possible for 90 days).
 
+## Demo reset, backup and restore
+
+Both scripts are run by hand in the Supabase SQL editor. The app cannot run them.
+**Both erase current records**, so each does nothing until you change `'NO'` to
+`'ERASE'` on its `v_confirm` line. Each is one statement: if a step fails, nothing
+changes. Do not commit the edited line.
+
+`supabase/reset_demo.sql` keeps people and logins, erases everything else and loads
+the three fictional meetings. It needs the demo accounts to be linked.
+
+- The reset day (India time) stands in for 25 November 2026, the third meeting's
+  date. All dates move together, including those written in the notes.
+- **No AI result is loaded or imitated.** Meetings 1 and 2 have sample reviews
+  prepared by the script, stored as manual items and labelled in their discussion
+  points. Their history names the demo coordinator at the time of the reset.
+- Meeting 3 is not extracted. Extract and review it to see the real AI step.
+- No reminders or job runs are loaded. Select **Run now** to build reminders.
+- The prepared records follow the expected sample results. They are not evidence
+  of AI accuracy; see `evaluation/RESULTS.md` for scored runs.
+- The files in `samples/` keep their original dates.
+
+Expected straight after a reset, and unchanged for the next two days if nobody
+edits anything:
+
+| Where | Expected |
+|---|---|
+| Overview | 1 needs founder, 4 overdue, 1 blocked, 1 due soon |
+| Overview | 2 external follow-ups, 1 unverified commitment, 10 pending actions |
+| Reminders, after Run now | 5: 4 overdue, 1 due soon |
+
+### Saved copies
+
+Before erasing, the reset saves meetings, AI runs, items, decisions, tasks,
+follow-ups, reminders, job runs and history in `demo_backup.snapshots`.
+`supabase/restore_demo.sql` replaces the current records with the **latest** copy.
+A second reset makes the demo state the latest copy; older rows stay in the table.
+
+These copies are inside the same database, so they are lost if the project is
+deleted. They do not include people or logins, and restoring assumes the same
+people and database structure. For a copy outside Supabase, run this and save the
+result privately:
+
+```sql
+select id, taken_at, data from demo_backup.snapshots order by id desc limit 1;
+```
+
+The restore script reads the table, not a downloaded file. The tracker's CSV export
+is not a backup.
+
+To test both scripts on a local PostgreSQL (never Supabase), from `supabase/`:
+`bash tests/reset_tests.sh`. Set `PSQL` if you need connection options.
+
 ## Run locally
 
 Requires Node.js 20.9 or newer.
