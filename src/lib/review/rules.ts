@@ -59,6 +59,13 @@ export type Draft = {
 
 const isExternal = (id: string, people: Person[]) => people.some((p) => p.id === id && p.external);
 
+/** False for text that only names someone, such as "Nisha" or "Dr. Sheikh". The reviewer then writes it. */
+export function describesFollowUp(text: string | null, people: Person[]) {
+  const words = (value: string) => value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const nameWords = new Set(["dr", "mr", "ms", "mrs", "prof", "with", ...people.flatMap((p) => words(`${p.name} ${p.affiliation ?? ""}`))]);
+  return words(text ?? "").some((word) => !nameWords.has(word));
+}
+
 /** Starting values. Nothing is guessed: the contact is filled only when the owner is that contact. */
 export function newDraft(item: ReviewItem, people: Person[]): Draft {
   const owner = item.owner_person_id ?? "";
@@ -76,7 +83,7 @@ export function newDraft(item: ReviewItem, people: Person[]): Draft {
     stakeholder_id: isExternal(owner, people) ? owner : "",
     assigned_to: "",
     follow_up_date: "",
-    follow_up_description: item.follow_up_text ?? "",
+    follow_up_description: describesFollowUp(item.follow_up_text, people) ? item.follow_up_text ?? "" : "",
     attention_on: false, // a person has to decide this; an AI flag only prompts the question
     attention_type: item.flags.includes("founder_decision_suggested") ? "decision" : "approval",
     attention_reason: "",

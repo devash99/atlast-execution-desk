@@ -4,7 +4,7 @@ import { useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { FLAG_LABEL, TYPE_LABEL } from "@/lib/extraction/labels";
 import {
-  approvalPayload, CONFIRM_LABEL, editPayload, neededConfirmations,
+  approvalPayload, CONFIRM_LABEL, describesFollowUp, editPayload, neededConfirmations,
   type Draft, type ItemType, type Person, type ReviewItem,
 } from "@/lib/review/rules";
 import { approveItem, saveItem, setItemStatus, splitItem, type Result } from "../actions";
@@ -200,7 +200,13 @@ export function ItemForm({ waitingActions, onOpen, meetingId, item, people, task
                 <div className="sm:col-span-2">
                   <label className="label" htmlFor={field("follow-text")}>What to follow up, and when it applies</label>
                   <textarea id={field("follow-text")} className="field" rows={2} maxLength={600} value={draft.follow_up_description} onChange={(e) => set({ follow_up_description: e.target.value })} />
-                  {item.follow_up_text && <p className="mt-1 text-sm text-muted">Started from the AI&apos;s summary. Check it against the notes.</p>}
+                  {item.follow_up_text && (
+                    <p className="mt-1 text-sm text-muted">
+                      {describesFollowUp(item.follow_up_text, people)
+                        ? "Started from the AI's summary. Check it against the notes."
+                        : `The AI only gave "${item.follow_up_text}". Write what needs following up.`}
+                    </p>
+                  )}
                 </div>
               </div>
             )}

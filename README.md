@@ -3,9 +3,9 @@
 Meeting-to-Execution System, built as an internship assignment prototype.
 This is not an official ATLAST system. Use synthetic data only.
 
-**Status:** login, role-based access, meeting capture, AI extraction and human
-review with approval are built. The tracker, member task updates, follow-up pages,
-reminders and the Overview are not built yet. My Tasks is a placeholder.
+**Status:** login, role-based access, meeting capture, AI extraction, human review
+with approval, the tracker and member task updates are built. The Follow-ups page,
+reminders and the Overview are not built yet.
 
 ## Pages
 
@@ -14,7 +14,8 @@ reminders and the Overview are not built yet. My Tasks is a placeholder.
 | `/login` | everyone | Sign in. There is no sign-up. |
 | `/meetings` | founder, coordinator | List, add, view and edit meetings |
 | `/review` | founder, coordinator | Check each item beside its source, then approve it |
-| `/my-tasks` | any signed-in user | Placeholder |
+| `/tracker` | founder, coordinator | Filter, add and edit tasks, manage dependencies and follow-ups, export CSV |
+| `/my-tasks` | any signed-in user | Update your own tasks and ask for the founder's help |
 | `/status` | everyone | Supabase connection check |
 
 The app uses only the publishable key and acts as the signed-in user. Pages and
@@ -64,6 +65,33 @@ The database enforces these rules, not only the screen:
 - A new decision can replace an earlier one. The earlier record is kept.
 - The AI's original reply for an item is never overwritten.
 
+## Tracker and task updates
+
+| Action | Founder, coordinator | Member |
+|---|---|---|
+| Change status, record a blocker, complete | any task | own tasks |
+| Ask the founder for help | any task | own tasks |
+| Add, edit, cancel, reopen | yes | no |
+| Manage dependencies and follow-ups, export CSV | yes | no |
+
+Only the founder can answer a founder request. Answering it does not change the
+task's status.
+
+- Blocked needs a reason or an unfinished dependency. When everything a task waits
+  for is done, it shows **Ready to unblock**; a person changes the status.
+- Cancelling needs a reason and a choice for each open follow-up. Tasks waiting
+  for a cancelled task are flagged. Reopening needs a reason.
+- The app has no delete. A dependency or follow-up is resolved or closed and kept.
+- If someone else changed a task after you opened it, saving your edit is refused.
+- Changing a task never changes the meeting notes or the AI's original suggestion.
+- A task's history is written by the database. A change made outside the app is
+  shown as **Changed directly in the database**. Manual corrections to the demo
+  data are listed in [`docs/data-corrections.md`](docs/data-corrections.md).
+- CSV export uses the filters on screen. Cells that a spreadsheet could read as a
+  formula are made plain text. The export is not a full backup.
+
+"Today" is the date in India.
+
 ## Run locally
 
 Requires Node.js 20.9 or newer.
@@ -97,8 +125,9 @@ Passwords are shared privately and never committed.
 
 ### Access rules
 
-- Founder and coordinator can read all records. Members cannot read tables
-  directly; they get only their own tasks through `my_tasks()`.
+- Founder and coordinator can read all records. A member cannot read task,
+  meeting or follow-up tables directly; `my_tasks()` returns only their own tasks,
+  with the approved source sentence and the names needed to understand them.
 - Signed-in users cannot write to any table directly. Changes go through database
   functions that check who is calling.
 - Accounts that are not linked to a person see nothing.
@@ -111,8 +140,8 @@ Passwords are shared privately and never committed.
 
 `supabase/tests/access_tests.sql` checks roles and constraints, then rolls
 everything back. Run it after `seed.sql` and before linking demo accounts.
-`tests/extraction_tests.sql` and `tests/review_tests.sql` test those functions
-on a local database. Do not run them on a project with linked demo accounts.
+`tests/extraction_tests.sql`, `tests/review_tests.sql` and
+`tests/tracker_tests.sql` test those functions on a local database. Do not run them on a project with linked demo accounts.
 
 `tests/local_stub.sql` is only for testing on a plain local PostgreSQL. Never run
 it on Supabase.

@@ -81,7 +81,7 @@ export default async function MeetingPage({ params, searchParams }: {
               <ul className="mt-2 border-t border-line">
                 {outcomes.tasks.map((t) => (
                   <li key={t.id} className="border-b border-line py-3">
-                    <p className="font-semibold">{t.title}</p>
+                    <p className="font-semibold"><Link href={`/tracker?state=all&task=${t.id}`} className="link">{t.title}</Link></p>
                     <p className="text-[15px] text-muted">
                       {t.owner ?? "No owner"}, {t.due ? `due ${formatDate(t.due)}` : "no due date"}, {TASK_STATUS_LABEL[t.status] ?? t.status}
                     </p>
