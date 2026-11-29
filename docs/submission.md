@@ -6,7 +6,7 @@ Do not put passwords in this file or in the repository. Send logins privately.
 
 - [ ] Latest code is deployed; the New meeting page shows **Draft with AI**.
 - [ ] **Draft with AI** tried once with fictional notes on the live site.
-- [ ] 8:00 AM reminder run confirmed, and the notes about it updated here, in `docs/acceptance-tests.md` and in the PDF.
+- [x] First 8:00 AM reminder run confirmed (29 November); test record and PDF updated.
 - [ ] A copy of the current records saved outside Supabase, then the demo reset.
 - [ ] Start here path tested on the live site; reset date added and the draft note removed.
 - [ ] Start here page opens for someone who is not signed in to your accounts (check its sharing), or is attached as a file.
