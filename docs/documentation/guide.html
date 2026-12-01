@@ -7,7 +7,7 @@
 body{margin:0;font:9pt/1.43 "PJS",sans-serif;color:#171714;text-rendering:geometricPrecision;word-spacing:.35pt}
 h1{font-size:21pt;line-height:1.15;margin:0 0 2mm;letter-spacing:-.01em}
 h2{font-size:13pt;margin:3.5mm 0 2mm;padding-top:1mm;break-after:avoid}
-h3{font-size:10pt;margin:3mm 0 1mm;break-after:avoid}
+h3{font-size:10pt;margin:2.4mm 0 1mm;break-after:avoid}
 p{margin:0 0 2mm}
 ol,ul{margin:0 0 2mm;padding-left:5mm}li{margin:0 0 1mm}
 table{width:100%;border-collapse:collapse;margin:1mm 0 2.5mm;font-size:8.5pt;line-height:1.4}
@@ -153,7 +153,7 @@ a{color:inherit}
 
 <div style="break-inside:avoid">
 <h2>7. Runbook</h2>
-<p>For a technical maintainer with owner access. Setup, deployment and reset steps are in <code>README.md</code>. SQL runs in the Supabase SQL editor.</p>
+<p>For a maintainer with owner access. Setup, deployment and reset steps are in <code>README.md</code>. SQL runs in the Supabase SQL editor.</p>
 <h3>Reminder job</h3>
 <pre>select jobname, schedule, active from cron.job;   -- daily-reminders, 30 2 * * * (GMT) = 8:00 AM IST
 select run_date, status, summary, error_message, completed_at
@@ -167,9 +167,9 @@ where full_name = '&lt;name&gt;' and kind = 'internal';          -- role: admin,
 <p>To remove: first reassign their open tasks and follow-ups. Then run the line below, which stops app access and keeps history, and disable or delete the sign-in in Authentication.</p>
 <pre>update public.people set is_active = false where full_name = '&lt;name&gt;';</pre>
 <h3>Export, backup and restore</h3>
-<p>The Tracker's CSV is a task list, <b>not a backup</b>. <code>supabase/reset_demo.sql</code> saves records inside the database before erasing and reloading demo data; <code>restore_demo.sql</code> returns the latest copy. Both erase current records and need a typed confirmation. They were tested only on local PostgreSQL. Inside-database copies are lost with the project and exclude people and logins. Before real use, set up and test a full backup outside Supabase.</p>
+<p>The Tracker's CSV is a task list, <b>not a backup</b>. <code>supabase/reset_demo.sql</code> saves records inside the database before erasing and reloading demo data; <code>restore_demo.sql</code> returns the latest copy. Both erase current records and need a typed confirmation. Both were tested locally; the reset also ran once on live Supabase (2 Dec 2026). The restore has not. Inside-database copies are lost with the project and exclude people and logins. Before real use, set up and test a full backup outside Supabase.</p>
 <h3>Change the AI key or model</h3>
-<p>Create a new key in Google AI Studio, replace <code>GEMINI_API_KEY</code> in Netlify's environment variables as a secret, redeploy, test with a fictional meeting, then delete the old key. To change model, set <code>GEMINI_MODEL</code> and redeploy. Run the three samples again and record the results before relying on it. Never put a key in chat, code or a screenshot.</p>
+<p>Create a new key in Google AI Studio, replace <code>GEMINI_API_KEY</code> in Netlify's environment variables as a secret, redeploy, test with a fictional meeting, then delete the old key. To change model, set <code>GEMINI_MODEL</code> and redeploy. Rerun the three samples and record the results first. Never put a key in chat, code or a screenshot.</p>
 <h3>Handover to ATLAST-controlled accounts</h3>
 <ol>
 <li>Create company-owned GitHub, Supabase, Netlify and Google AI accounts with at least two owners.</li>
@@ -178,13 +178,12 @@ where full_name = '&lt;name&gt;' and kind = 'internal';          -- role: admin,
 <li>Replace the demo logins, change every password, and remove the developer's access when the checks in the README pass.</li>
 </ol>
 <h3>What has been tested, and what has not</h3>
-<p>On a fresh copy of the code, 103 unit tests, lint, type check and build passed. Database, browser, reset and restore tests passed on a local stand-in, including two approvals and two reminder runs at the same moment. On the live database, read-only checks found row-level security on all tables, no direct write rights for app users, and no direct task or meeting reads for the member account. The browser test harness is not in the repository. A new hosted setup from nothing, a restore on Supabase, writes against live access rules, a full accessibility audit and load were not tested. <code>docs/acceptance-tests.md</code> has the result of each acceptance test.</p>
+<p>On a fresh copy of the code, 103 unit tests, lint, type check and build passed. Database, browser, reset and restore tests passed on a local stand-in, including two approvals and two reminder runs at the same moment. On the live database, read-only checks found row-level security on all tables, no direct write rights for app users, and no direct task or meeting reads for the member account. The browser test harness is not in the repository. Not tested: a new hosted setup from nothing, a restore on Supabase, writes against live access rules, a full accessibility audit, load. <code>docs/acceptance-tests.md</code> has the result of each acceptance test.</p>
 <h3>Known limits</h3>
 <ul>
 <li>Likely duplicates are flagged only when the quote is exactly the same.</li>
-<li>No email or messaging, audio, calendar link, user-management screen or in-app undo for an approved item.</li>
-<li>Reminders cover dated work only. The queue is useful only if someone opens it.</li>
+<li>No email or messaging, audio, calendar link, user-management screen or in-app undo. Reminders cover dated work only.</li>
 <li>Supabase's leaked-password check is off in the demo. Use long, unique passwords.</li>
-<li>The plan listed the shadcn/ui component library; the interface uses its own components with Tailwind instead.</li>
+<li>The plan listed shadcn/ui; the interface uses its own Tailwind components.</li>
 </ul>
 </body></html>
