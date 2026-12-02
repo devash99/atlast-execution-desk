@@ -7,10 +7,10 @@ Do not put passwords in this file or in the repository. Send logins privately.
 - [ ] Latest code is deployed; the New meeting page shows **Draft with AI**.
 - [ ] **Draft with AI** tried once with fictional notes on the live site.
 - [x] First 8:00 AM reminder run confirmed (29 November); test record and PDF updated.
-- [ ] A copy of the current records saved outside Supabase, then the demo reset.
-- [ ] Start here path tested on the live site; reset date added and the draft note removed.
+- [x] A copy of the current records saved outside Supabase, then the demo reset (final reset 2 December 2026).
+- [x] Start here path tested on the live site; reset date added and the draft note removed.
 - [ ] Start here page opens for someone who is not signed in to your accounts (check its sharing), or is attached as a file.
-- [ ] Walkthrough video recorded (5 to 7 minutes), and its link opens in a private window.
+- [x] Walkthrough video recorded (up to 10 minutes, agreed with the founder). Its link must still be checked in a private window.
 - [ ] No passwords, keys, billing pages or personal email addresses appear in the video or attachments.
 - [ ] Each login works in a private window.
 - [ ] ATLAST's latest instructions on deadline, format and address checked again.
